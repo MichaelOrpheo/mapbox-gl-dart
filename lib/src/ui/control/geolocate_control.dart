@@ -5,12 +5,13 @@ import 'package:mapbox_gl_dart/src/interop/interop.dart';
 
 class GeolocateControlOptions
     extends JsObjectWrapper<GeolocateControlOptionsJsImpl> {
-  PositionOptions get positionOptions =>
-      PositionOptions.fromJsObject(jsObject.positionOptions);
+  PositionOptions? get positionOptions => jsObject.positionOptions != null
+      ? PositionOptions.fromJsObject(jsObject.positionOptions!)
+      : null;
   dynamic get fitBoundsOptions => jsObject.fitBoundsOptions;
-  bool get trackUserLocation => jsObject.trackUserLocation;
-  bool get showAccuracyCircle => jsObject.showAccuracyCircle;
-  bool get showUserLocation => jsObject.showUserLocation;
+  bool? get trackUserLocation => jsObject.trackUserLocation;
+  bool? get showAccuracyCircle => jsObject.showAccuracyCircle;
+  bool? get showUserLocation => jsObject.showUserLocation;
 
   factory GeolocateControlOptions({
     required PositionOptions positionOptions,
@@ -21,7 +22,7 @@ class GeolocateControlOptions
   }) =>
       GeolocateControlOptions.fromJsObject(GeolocateControlOptionsJsImpl(
         positionOptions: positionOptions.jsObject,
-        fitBoundsOptions: fitBoundsOptions,
+        fitBoundsOptions: fitBoundsOptions?.jsify(),
         trackUserLocation: trackUserLocation,
         showAccuracyCircle: showAccuracyCircle,
         showUserLocation: showUserLocation,
@@ -33,9 +34,9 @@ class GeolocateControlOptions
 }
 
 class PositionOptions extends JsObjectWrapper<PositionOptionsJsImpl> {
-  bool get enableHighAccuracy => jsObject.enableHighAccuracy;
-  num get maximumAge => jsObject.maximumAge;
-  num get timeout => jsObject.timeout;
+  bool? get enableHighAccuracy => jsObject.enableHighAccuracy;
+  num? get maximumAge => jsObject.maximumAge;
+  num? get timeout => jsObject.timeout;
 
   factory PositionOptions({
     bool? enableHighAccuracy,

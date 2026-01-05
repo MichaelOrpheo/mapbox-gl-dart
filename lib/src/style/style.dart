@@ -1,5 +1,7 @@
 library mapboxgl.style.style;
 
+import 'dart:js_interop';
+
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
 
@@ -12,10 +14,11 @@ class StyleSetterOptions extends JsObjectWrapper<StyleSetterOptionsJsImpl> {
 }
 
 class Style extends JsObjectWrapper<StyleJsImpl> {
-  loadURL(String url, dynamic options) => jsObject.loadURL(url, options);
+  loadURL(String url, dynamic options) =>
+      jsObject.loadURL(url, options?.jsify());
 
   loadJSON(dynamic json, StyleSetterOptions option) =>
-      jsObject.loadJSON(json, option.jsObject);
+      jsObject.loadJSON(json?.jsify(), option.jsObject);
 
   loaded() => jsObject.loaded();
 
@@ -33,7 +36,7 @@ class Style extends JsObjectWrapper<StyleJsImpl> {
   ///
   ///  @returns {boolean} true if any changes were made; false otherwise
   ///  @private
-  setState(dynamic nextState) => jsObject.setState(nextState);
+  setState(dynamic nextState) => jsObject.setState(nextState?.jsify());
 
   addImage(String id, StyleImage image) =>
       jsObject.addImage(id, image.jsObject);
@@ -46,10 +49,10 @@ class Style extends JsObjectWrapper<StyleJsImpl> {
 
   removeImage(String id) => jsObject.removeImage(id);
 
-  listImages() => jsObject.listImages();
+  listImages() => jsObject.listImages().toDart.map((e) => e.toDart).toList();
 
   addSource(String id, dynamic source, StyleSetterOptions options) =>
-      jsObject.addSource(id, source, options.jsObject);
+      jsObject.addSource(id, source?.jsify(), options.jsObject);
 
   ///  Remove a source from this stylesheet, given its id.
   ///  @param {string} id id of the source to remove
@@ -60,7 +63,7 @@ class Style extends JsObjectWrapper<StyleJsImpl> {
   ///  @param {string} id id of the source
   ///  @param {GeoJSON|string} data GeoJSON source
   setGeoJSONSourceData(String id, dynamic data) =>
-      jsObject.setGeoJSONSourceData(id, data);
+      jsObject.setGeoJSONSourceData(id, data?.jsify());
 
   ///  Get a source by id.
   ///  @param {string} id id of the desired source
@@ -70,14 +73,15 @@ class Style extends JsObjectWrapper<StyleJsImpl> {
   ///  Add a layer to the map style. The layer will be inserted before the layer with
   ///  ID `before`, or appended if `before` is omitted.
   ///  @param {string} [before] ID of an existing layer to insert before
-  addLayer(dynamic layerObject, [String? before, StyleSetterOptions? options]) =>
-      jsObject.addLayer(layerObject);
+  addLayer(dynamic layerObject,
+          [String? before, StyleSetterOptions? options]) =>
+      jsObject.addLayer(layerObject?.jsify(), before, options?.jsObject);
 
   ///  Moves a layer to a different z-position. The layer will be inserted before the layer with
   ///  ID `before`, or appended if `before` is omitted.
   ///  @param {string} id  ID of the layer to move
   ///  @param {string} [before] ID of an existing layer to insert before
-  moveLayer(String id, [String? before]) => jsObject.moveLayer(id);
+  moveLayer(String id, [String? before]) => jsObject.moveLayer(id, before);
 
   ///  Remove the layer with the given id from the style.
   ///
@@ -94,10 +98,10 @@ class Style extends JsObjectWrapper<StyleJsImpl> {
   dynamic getLayer(String id) => jsObject.getLayer(id);
 
   setLayerZoomRange(String layerId, [num? minzoom, num? maxzoom]) =>
-      jsObject.setLayerZoomRange(layerId);
+      jsObject.setLayerZoomRange(layerId, minzoom, maxzoom);
 
   setFilter(String layerId, dynamic filter, StyleSetterOptions options) =>
-      jsObject.setFilter(layerId, filter, options.jsObject);
+      jsObject.setFilter(layerId, filter?.jsify(), options.jsObject);
 
   ///  Get a layer's filter object
   ///  @param {string} layer the layer to inspect
@@ -106,7 +110,8 @@ class Style extends JsObjectWrapper<StyleJsImpl> {
 
   setLayoutProperty(String layerId, String name, dynamic value,
           StyleSetterOptions options) =>
-      jsObject.setLayoutProperty(layerId, name, value, options.jsObject);
+      jsObject.setLayoutProperty(
+          layerId, name, value?.jsify(), options.jsObject);
 
   ///  Get a layout property's value from a given layer
   ///  @param {string} layerId the layer to inspect
@@ -117,43 +122,44 @@ class Style extends JsObjectWrapper<StyleJsImpl> {
 
   setPaintProperty(String layerId, String name, dynamic value,
           StyleSetterOptions options) =>
-      jsObject.setPaintProperty(layerId, name, value, options.jsObject);
+      jsObject.setPaintProperty(
+          layerId, name, value?.jsify(), options.jsObject);
 
   getPaintProperty(String layer, String name) =>
       jsObject.getPaintProperty(layer, name);
 
   setFeatureState(dynamic target, dynamic state) =>
-      jsObject.setFeatureState(target, state);
+      jsObject.setFeatureState(target?.jsify(), state?.jsify());
 
   removeFeatureState(dynamic target, [String? key]) =>
-      jsObject.removeFeatureState(target);
+      jsObject.removeFeatureState(target?.jsify(), key);
 
-  getFeatureState(dynamic target) => jsObject.getFeatureState(target);
+  getFeatureState(dynamic target) => jsObject.getFeatureState(target?.jsify());
 
   getTransition() => jsObject.getTransition();
 
   serialize() => jsObject.serialize();
 
   querySourceFeatures(String sourceID, dynamic params) =>
-      jsObject.querySourceFeatures(sourceID, params);
+      jsObject.querySourceFeatures(sourceID, params?.jsify());
 
-  addSourceType(String name, dynamic sourceType, Function callback) =>
-      jsObject.addSourceType(name, sourceType, callback);
+  addSourceType(String name, dynamic sourceType, JSFunction callback) =>
+      jsObject.addSourceType(name, sourceType?.jsify(), callback);
 
   getLight() => jsObject.getLight();
 
   setLight(dynamic lightOptions, StyleSetterOptions options) =>
-      jsObject.setLight(lightOptions, options.jsObject);
+      jsObject.setLight(lightOptions?.jsify(), options.jsObject);
 
   // Callbacks from web workers
 
-  getImages(String mapId, dynamic params, Function callback) =>
-      jsObject.getImages(mapId, params, callback);
+  getImages(String mapId, dynamic params, JSFunction callback) =>
+      jsObject.getImages(mapId, params?.jsify(), callback);
 
-  getGlyphs(String mapId, dynamic params, Function callback) =>
-      jsObject.getGlyphs(mapId, params, callback);
+  getGlyphs(String mapId, dynamic params, JSFunction callback) =>
+      jsObject.getGlyphs(mapId, params?.jsify(), callback);
 
-  getResource(String mapId, RequestParameters params, Function callback) =>
+  getResource(String mapId, RequestParameters params, JSFunction callback) =>
       jsObject.getResource(mapId, params.jsObject, callback);
 
   /// Creates a new Style from a [jsObject].
@@ -165,7 +171,8 @@ class StyleFunction extends JsObjectWrapper<StyleFunctionJsImpl> {
     dynamic base,
     dynamic stops,
   }) =>
-      StyleFunction.fromJsObject(StyleFunctionJsImpl(base: base, stops: stops));
+      StyleFunction.fromJsObject(
+          StyleFunctionJsImpl(base: base?.jsify(), stops: stops?.jsify()));
 
   /// Creates a new StyleFunction from a [jsObject].
   StyleFunction.fromJsObject(StyleFunctionJsImpl jsObject)

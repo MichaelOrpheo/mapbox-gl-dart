@@ -1,21 +1,18 @@
-@JS('mapboxgl')
-library mapboxgl.interop.style.evaluation_parameters;
+import 'dart:js_interop';
 
-import 'package:js/js.dart';
-
-@JS('EvaluationParameters')
-class EvaluationParametersJsImpl {
+@JS('mapboxgl.EvaluationParameters')
+extension type EvaluationParametersJsImpl._(JSObject _) implements JSObject {
   external num get zoom;
   external num get now;
   external num get fadeDuration;
-  external dynamic get zoomHistory;
-  external dynamic get transition;
+  external JSAny? get zoomHistory;
+  external JSAny? get transition;
 
-  external factory EvaluationParametersJsImpl(num zoom, [dynamic options]);
+  external factory EvaluationParametersJsImpl(num zoom, [JSAny? options]);
 
   external bool isSupportedScript(String str);
 
-  external crossFadingFactor();
+  external num crossFadingFactor();
 
-  external dynamic getCrossfadeParameters();
+  external JSAny? getCrossfadeParameters();
 }

@@ -1,8 +1,8 @@
 library mapboxgl.ui.handler.touch_zoom_rotate;
 
-import 'dart:html';
 
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 class TouchZoomRotateHandler
     extends JsObjectWrapper<TouchZoomRotateHandlerJsImpl> {
@@ -20,7 +20,7 @@ class TouchZoomRotateHandler
   ///    map.touchZoomRotate.enable();
   ///  @example
   ///    map.touchZoomRotate.enable({ around: 'center' });
-  enable([dynamic options]) => jsObject.enable(options);
+  enable([dynamic options]) => jsObject.enable(options?.jsify());
 
   ///  Disables the "pinch to rotate and zoom" interaction.
   ///
@@ -42,7 +42,7 @@ class TouchZoomRotateHandler
   ///    map.touchZoomRotate.enableRotation();
   enableRotation() => jsObject.enableRotation();
 
-  onStart(TouchEvent e) => jsObject.onStart(e);
+  onStart(web.TouchEvent e) => jsObject.onStart(e);
 
   /// Creates a new TouchZoomRotateHandler from a [jsObject].
   TouchZoomRotateHandler.fromJsObject(TouchZoomRotateHandlerJsImpl jsObject)

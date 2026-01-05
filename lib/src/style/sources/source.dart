@@ -1,6 +1,8 @@
 library mapboxgl.style.sources.source;
 
-abstract class Source<T> {
+import 'dart:js_interop';
+
+abstract class Source<T extends JSObject> {
   final T jsObject;
 
   /// Creates a new JsObjectWrapper type from a [jsObject].

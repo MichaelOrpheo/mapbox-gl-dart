@@ -1,21 +1,18 @@
-@JS('mapboxgl')
-library mapboxgl.interop.ui.control.geolocate_control;
-
-import 'package:js/js.dart';
+import 'dart:js_interop';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
 
 @JS()
 @anonymous
-class GeolocateControlOptionsJsImpl {
-  external PositionOptionsJsImpl get positionOptions;
-  external dynamic get fitBoundsOptions;
-  external bool get trackUserLocation;
-  external bool get showAccuracyCircle;
-  external bool get showUserLocation;
+extension type GeolocateControlOptionsJsImpl._(JSObject _) implements JSObject {
+  external PositionOptionsJsImpl? get positionOptions;
+  external JSAny? get fitBoundsOptions;
+  external bool? get trackUserLocation;
+  external bool? get showAccuracyCircle;
+  external bool? get showUserLocation;
 
   external factory GeolocateControlOptionsJsImpl({
     PositionOptionsJsImpl? positionOptions,
-    dynamic fitBoundsOptions,
+    JSAny? fitBoundsOptions,
     bool? trackUserLocation,
     bool? showAccuracyCircle,
     bool? showUserLocation,
@@ -24,10 +21,10 @@ class GeolocateControlOptionsJsImpl {
 
 @JS()
 @anonymous
-class PositionOptionsJsImpl {
-  external bool get enableHighAccuracy;
-  external num get maximumAge;
-  external num get timeout;
+extension type PositionOptionsJsImpl._(JSObject _) implements JSObject {
+  external bool? get enableHighAccuracy;
+  external num? get maximumAge;
+  external num? get timeout;
 
   external factory PositionOptionsJsImpl({
     bool? enableHighAccuracy,
@@ -36,16 +33,15 @@ class PositionOptionsJsImpl {
   });
 }
 
-@JS('GeolocateControl')
-abstract class GeolocateControlJsImpl extends EventedJsImpl {
+@JS('mapboxgl.GeolocateControl')
+extension type GeolocateControlJsImpl._(JSObject _) implements EventedJsImpl {
   external GeolocateControlOptionsJsImpl get options;
 
-  external factory GeolocateControlJsImpl(
-      GeolocateControlOptionsJsImpl options);
+  external factory GeolocateControlJsImpl(GeolocateControlOptionsJsImpl options);
 
-  external onAdd(MapboxMapJsImpl map);
+  external JSAny? onAdd(MapboxMapJsImpl map);
 
-  external onRemove(MapboxMapJsImpl map);
+  external void onRemove(MapboxMapJsImpl map);
 
-  external trigger();
+  external void trigger();
 }

@@ -1,8 +1,8 @@
 library mapboxgl.ui.popup;
 
-import 'dart:html';
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 /// A popup component.
 ///
@@ -102,7 +102,7 @@ class Popup extends Evented {
 
   /// Returns the `Popup`'s HTML element.
   /// @returns {HtmlElement} element
-  HtmlElement getElement() => jsObject.getElement();
+  web.HTMLElement getElement() => jsObject.getElement();
 
   /// Sets the popup's content to a string of text.
   ///
@@ -154,7 +154,7 @@ class Popup extends Evented {
   ///   .setLngLat(e.lngLat)
   ///   .setDOMContent(div)
   ///   .addTo(map);
-  Popup setDOMContent(Node htmlNode) =>
+  Popup setDOMContent(web.Node htmlNode) =>
       Popup.fromJsObject(jsObject.setDOMContent(htmlNode));
 
   /// Adds a CSS class to the popup container element.
@@ -205,7 +205,7 @@ class PopupOptions extends JsObjectWrapper<PopupOptionsJsImpl> {
         closeButton: closeButton,
         closeOnClick: closeOnClick,
         anchor: anchor,
-        offset: offset,
+        offset: offset?.jsify(),
         className: className,
         maxWidth: maxWidth,
       ));

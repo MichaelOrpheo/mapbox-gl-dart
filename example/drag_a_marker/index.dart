@@ -1,15 +1,16 @@
-import 'dart:html';
+import 'dart:js_interop';
 
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
+import 'package:web/web.dart' as web;
 
 late Marker marker;
-late HtmlElement coordinates;
+late web.HTMLElement coordinates;
 
 void main() {
   Mapbox.accessToken =
       'pk.eyJ1IjoiYW5kcmVhNjg5IiwiYSI6ImNrNGlsYjhyZDBuYXoza213aWphOGNjZmoifQ.maw_5NsXejG1DoOeOi6hlQ';
 
-  coordinates = querySelector('#coordinates') as HtmlElement;
+  coordinates = web.document.querySelector('#coordinates') as web.HTMLElement;
   var map = MapboxMap(
     MapOptions(
       container: 'map',
@@ -31,6 +32,6 @@ void main() {
 void onDragEnd(_) {
   var lngLat = marker.getLngLat();
   coordinates.style.display = 'block';
-  coordinates.innerHtml =
-      'Longitude: ${lngLat.lng}<br />Latitude: ${lngLat.lat}';
+  coordinates.innerHTML =
+      'Longitude: ${lngLat.lng}<br />Latitude: ${lngLat.lat}'.toJS;
 }

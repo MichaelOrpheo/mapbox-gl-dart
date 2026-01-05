@@ -1,8 +1,8 @@
 library mapboxgl.ui.handler.scroll_zoom;
 
-import 'dart:html';
 
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 class ScrollZoomHandler extends JsObjectWrapper<ScrollZoomHandlerJsImpl> {
   ///  Set the zoom rate of a trackpad
@@ -35,7 +35,7 @@ class ScrollZoomHandler extends JsObjectWrapper<ScrollZoomHandlerJsImpl> {
   ///    map.scrollZoom.enable();
   ///  @example
   ///   map.scrollZoom.enable({ around: 'center' })
-  enable([dynamic options]) => jsObject.enable(options);
+  enable([dynamic options]) => jsObject.enable(options?.jsify());
 
   ///  Disables the "scroll to zoom" interaction.
   ///
@@ -43,7 +43,7 @@ class ScrollZoomHandler extends JsObjectWrapper<ScrollZoomHandlerJsImpl> {
   ///    map.scrollZoom.disable();
   disable() => jsObject.disable();
 
-  onWheel(WheelEvent e) => jsObject.onWheel(e);
+  onWheel(web.WheelEvent e) => jsObject.onWheel(e);
 
   /// Creates a new ScrollZoomHandler from a [jsObject].
   ScrollZoomHandler.fromJsObject(ScrollZoomHandlerJsImpl jsObject)

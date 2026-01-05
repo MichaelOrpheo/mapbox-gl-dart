@@ -1,8 +1,7 @@
 library mapboxgl.ui.handler.drag_pan;
 
-import 'dart:html';
-
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 class DragPanHandler extends JsObjectWrapper<DragPanHandlerJsImpl> {
   ///  Returns a Boolean indicating whether the "drag to pan" interaction is enabled.
@@ -27,9 +26,9 @@ class DragPanHandler extends JsObjectWrapper<DragPanHandlerJsImpl> {
   ///  map.dragPan.disable();
   disable() => jsObject.disable();
 
-  onMouseDown(MouseEvent e) => jsObject.onMouseDown(e);
+  onMouseDown(web.MouseEvent e) => jsObject.onMouseDown(e);
 
-  onTouchStart(TouchEvent e) => jsObject.onTouchStart(e);
+  onTouchStart(web.TouchEvent e) => jsObject.onTouchStart(e);
 
   /// Creates a new DragPanHandler from a [jsObject].
   DragPanHandler.fromJsObject(DragPanHandlerJsImpl jsObject)

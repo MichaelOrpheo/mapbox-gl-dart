@@ -1,8 +1,7 @@
 library mapboxgl.ui.handler.drag_rotate;
 
-import 'dart:html';
-
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 class DragRotateHandler extends JsObjectWrapper<DragRotateHandlerJsImpl> {
   ///  Returns a Boolean indicating whether the "drag to rotate" interaction is enabled.
@@ -27,7 +26,7 @@ class DragRotateHandler extends JsObjectWrapper<DragRotateHandlerJsImpl> {
   ///  map.dragRotate.disable();
   disable() => jsObject.disable();
 
-  onMouseDown(MouseEvent e) => jsObject.onMouseDown(e);
+  onMouseDown(web.MouseEvent e) => jsObject.onMouseDown(e);
 
   /// Creates a new DragPanHandler from a [jsObject].
   DragRotateHandler.fromJsObject(DragRotateHandlerJsImpl jsObject)
