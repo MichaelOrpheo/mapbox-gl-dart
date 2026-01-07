@@ -33,7 +33,8 @@ extension type MapboxMapJsImpl._(JSObject _) implements CameraJsImpl {
   external TouchZoomRotateHandlerJsImpl get touchZoomRotate;
 
   /// Adds an IControl to the map.
-  external MapboxMapJsImpl addControl(IControlJsImpl? control, [String? position]);
+  external MapboxMapJsImpl addControl(IControlJsImpl? control,
+      [String? position]);
 
   /// Removes the control from the map.
   external MapboxMapJsImpl removeControl(IControlJsImpl? control);
@@ -100,7 +101,8 @@ extension type MapboxMapJsImpl._(JSObject _) implements CameraJsImpl {
       [JSAny? options]);
 
   /// Returns an array of GeoJSON Feature objects representing features within the specified source.
-  external JSArray<JSAny?> querySourceFeatures(String sourceId, JSAny? parameters);
+  external JSArray<JSAny?> querySourceFeatures(
+      String sourceId, JSAny? parameters);
 
   /// Updates the map's Mapbox style object.
   external MapboxMapJsImpl setStyle(JSAny? style, [JSAny? options]);
@@ -121,7 +123,8 @@ extension type MapboxMapJsImpl._(JSObject _) implements CameraJsImpl {
   external bool areTilesLoaded();
 
   /// Adds a custom source type.
-  external void addSourceType(String name, JSAny? sourceType, JSFunction callback);
+  external void addSourceType(
+      String name, JSAny? sourceType, JSFunction callback);
 
   /// Removes a source from the map's style.
   external void removeSource(String id);
@@ -247,90 +250,90 @@ extension type MapboxMapJsImpl._(JSObject _) implements CameraJsImpl {
 @anonymous
 extension type MapOptionsJsImpl._(JSObject _) implements JSObject {
   external JSAny? get hash;
-  external bool? get interactive;
+  external JSBoolean? get interactive;
   external JSAny? get container;
-  external num? get bearingSnap;
-  external bool? get pitchWithRotate;
-  external num? get clickTolerance;
-  external bool? get attributionControl;
+  external JSNumber? get bearingSnap;
+  external JSBoolean? get pitchWithRotate;
+  external JSNumber? get clickTolerance;
+  external JSBoolean? get attributionControl;
   external JSAny? get customAttribution;
-  external String? get logoPosition;
-  external bool? get failIfMajorPerformanceCaveat;
-  external bool? get preserveDrawingBuffer;
-  external bool? get antialias;
-  external bool? get refreshExpiredTiles;
+  external JSString? get logoPosition;
+  external JSBoolean? get failIfMajorPerformanceCaveat;
+  external JSBoolean? get preserveDrawingBuffer;
+  external JSBoolean? get antialias;
+  external JSBoolean? get refreshExpiredTiles;
   external LngLatBoundsJsImpl? get maxBounds;
-  external bool? get scrollZoom;
-  external num? get minZoom;
-  external num? get maxZoom;
-  external num? get minPitch;
-  external num? get maxPitch;
+  external JSBoolean? get scrollZoom;
+  external JSNumber? get minZoom;
+  external JSNumber? get maxZoom;
+  external JSNumber? get minPitch;
+  external JSNumber? get maxPitch;
   external JSAny? get style;
-  external bool? get boxZoom;
-  external bool? get dragRotate;
+  external JSBoolean? get boxZoom;
+  external JSBoolean? get dragRotate;
   external JSAny? get dragPan;
-  external bool? get keyboard;
-  external bool? get doubleClickZoom;
-  external bool? get touchZoomRotate;
-  external bool? get trackResize;
+  external JSBoolean? get keyboard;
+  external JSBoolean? get doubleClickZoom;
+  external JSBoolean? get touchZoomRotate;
+  external JSBoolean? get trackResize;
   external LngLatJsImpl? get center;
-  external num? get zoom;
-  external num? get bearing;
-  external num? get pitch;
+  external JSNumber? get zoom;
+  external JSNumber? get bearing;
+  external JSNumber? get pitch;
   external LngLatBoundsJsImpl? get bounds;
   external JSAny? get fitBoundsOptions;
-  external bool? get renderWorldCopies;
-  external num? get maxTileCacheSize;
-  external String? get localIdeographFontFamily;
+  external JSBoolean? get renderWorldCopies;
+  external JSNumber? get maxTileCacheSize;
+  external JSString? get localIdeographFontFamily;
   external JSFunction? get transformRequest;
-  external bool? get collectResourceTiming;
-  external num? get fadeDuration;
-  external bool? get crossSourceCollisions;
-  external String? get accessToken;
+  external JSBoolean? get collectResourceTiming;
+  external JSNumber? get fadeDuration;
+  external JSBoolean? get crossSourceCollisions;
+  external JSString? get accessToken;
   external JSAny? get locale;
 
   external factory MapOptionsJsImpl({
     JSAny? hash,
-    bool? interactive,
+    JSBoolean? interactive,
     JSAny? container,
-    num? bearingSnap,
-    bool? pitchWithRotate,
-    bool? clickTolerance,
-    bool? attributionControl,
+    JSNumber? bearingSnap,
+    JSBoolean? pitchWithRotate,
+    JSNumber? clickTolerance,
+    JSBoolean? attributionControl,
     JSAny? customAttribution,
-    String? logoPosition,
-    bool? failIfMajorPerformanceCaveat,
-    bool? preserveDrawingBuffer,
-    bool? antialias,
-    bool? refreshExpiredTiles,
+    JSString? logoPosition,
+    JSBoolean? failIfMajorPerformanceCaveat,
+    JSBoolean? preserveDrawingBuffer,
+    JSBoolean? antialias,
+    JSBoolean? refreshExpiredTiles,
     LngLatBoundsJsImpl? maxBounds,
-    bool? scrollZoom,
-    num? minZoom,
-    num? maxZoom,
-    num? minPitch,
-    num? maxPitch,
+    JSBoolean? scrollZoom,
+    JSNumber? minZoom,
+    JSNumber? maxZoom,
+    JSNumber? minPitch,
+    JSNumber? maxPitch,
     JSAny? style,
-    bool? boxZoom,
-    bool? dragRotate,
+    JSBoolean? boxZoom,
+    JSBoolean? dragRotate,
     JSAny? dragPan,
-    bool? keyboard,
-    bool? doubleClickZoom,
-    bool? touchZoomRotate,
-    bool? trackResize,
+    JSBoolean? keyboard,
+    JSBoolean? doubleClickZoom,
+    JSBoolean? touchZoomRotate,
+    JSBoolean? trackResize,
     LngLatJsImpl? center,
-    num? zoom,
-    num? bearing,
-    num? pitch,
+    JSNumber? zoom,
+    JSNumber? bearing,
+    JSNumber? pitch,
     LngLatBoundsJsImpl? bounds,
     JSAny? fitBoundsOptions,
-    bool? renderWorldCopies,
-    num? maxTileCacheSize,
-    String? localIdeographFontFamily,
+    JSBoolean? renderWorldCopies,
+    JSNumber? maxTileCacheSize,
+    JSString? localIdeographFontFamily,
     JSFunction? transformRequest,
-    bool? collectResourceTiming,
-    num? fadeDuration,
-    bool? crossSourceCollisions,
-    String? accessToken,
+    JSBoolean? collectResourceTiming,
+    JSNumber? fadeDuration,
+    JSBoolean? crossSourceCollisions,
+    JSString? accessToken,
     JSAny? locale,
   });
 }
@@ -341,18 +344,18 @@ typedef RequestTransformFunctionJsImpl = RequestParametersJsImpl Function(
 @JS()
 @anonymous
 extension type RequestParametersJsImpl._(JSObject _) implements JSObject {
-  external String? get url;
-  external String? get credentials;
+  external JSString? get url;
+  external JSString? get credentials;
   external JSAny? get headers;
-  external String? get method;
-  external bool? get collectResourceTiming;
+  external JSString? get method;
+  external JSBoolean? get collectResourceTiming;
 
   external factory RequestParametersJsImpl({
-    String? url,
-    String? credentials,
+    JSString? url,
+    JSString? credentials,
     JSAny? headers,
-    String? method,
-    bool? collectResourceTiming,
+    JSString? method,
+    JSBoolean? collectResourceTiming,
   });
 }
 
