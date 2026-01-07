@@ -43,8 +43,7 @@ class Feature extends JsObjectWrapper<FeatureJsImpl> {
 
   String get type => jsObject.type;
   Geometry get geometry => Geometry.fromJsObject(jsObject.geometry);
-  Map<String, dynamic> get properties =>
-      dartifyMap(jsObject.properties);
+  Map<String, dynamic> get properties => dartifyMap(jsObject.properties);
   String get source => jsObject.source;
 
   factory Feature({
