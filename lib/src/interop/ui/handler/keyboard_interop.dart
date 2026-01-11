@@ -7,8 +7,8 @@ extension type KeyboardHandlerJsImpl._(JSObject _) implements JSObject {
   external bool isEnabled();
 
   /// Enables keyboard interaction.
-  external bool enable();
+  external void enable();
 
   /// Disables keyboard interaction.
-  external bool disable();
+  external void disable();
 }
