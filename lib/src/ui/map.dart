@@ -407,18 +407,41 @@ class MapboxMap extends Camera {
   ///  @see [Filter features within map view](https://www.mapbox.com/mapbox-gl-js/example/filter-features-within-map-view/)
   List<Feature> queryRenderedFeatures(dynamic geometry,
       [Map<String, dynamic>? options]) {
+    // Convert geometry to JS-compatible format
+    JSAny? jsGeometry;
+    if (geometry != null) {
+      if (geometry is List) {
+        jsGeometry = _jsifyList(geometry);
+      } else if (geometry is JSAny) {
+        jsGeometry = geometry;
+      }
+    }
+    
     if (options == null) {
       return jsObject
-          .queryRenderedFeatures(geometry?.jsify())
+          .queryRenderedFeatures(jsGeometry)
           .toDart
           .map((dynamic f) => Feature.fromJsObject(f))
           .toList();
     }
     return jsObject
-        .queryRenderedFeatures(geometry?.jsify(), options.jsify())
+        .queryRenderedFeatures(jsGeometry, options.jsify())
         .toDart
         .map((dynamic f) => Feature.fromJsObject(f))
         .toList();
+  }
+  
+  /// Helper to convert nested lists to JS arrays
+  static JSAny? _jsifyList(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toJS;
+    if (value is String) return value.toJS;
+    if (value is bool) return value.toJS;
+    if (value is List) {
+      return value.map((e) => _jsifyList(e)).toList().toJS;
+    }
+    if (value is JSAny) return value;
+    return null;
   }
 
   ///  Returns an array of [GeoJSON](http://geojson.org/)
