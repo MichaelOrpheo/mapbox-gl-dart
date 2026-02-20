@@ -12,13 +12,13 @@ class KeyboardHandler extends JsObjectWrapper<KeyboardHandlerJsImpl> {
   ///
   ///  @example
   ///  map.keyboard.enable();
-  bool enable() => jsObject.enable();
+  void enable() => jsObject.enable();
 
   ///  Disables keyboard interaction.
   ///
   ///  @example
   ///  map.keyboard.disable();
-  bool disable() => jsObject.disable();
+  void disable() => jsObject.disable();
 
   /// Creates a new KeyboardHandler from a [jsObject].
   KeyboardHandler.fromJsObject(KeyboardHandlerJsImpl jsObject)

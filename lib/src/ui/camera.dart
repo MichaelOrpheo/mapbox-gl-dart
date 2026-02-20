@@ -1,6 +1,7 @@
 library mapboxgl.ui.camera;
 
-import 'package:js/js_util.dart';
+import 'dart:js_interop';
+
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
 
@@ -17,11 +18,13 @@ import 'package:mapbox_gl_dart/src/interop/interop.dart';
 ///  @property {LngLatLike} around If `zoom` is specified, `around` determines the point around which the zoom is centered.
 
 class CameraOptions extends JsObjectWrapper<CameraOptionsJsImpl> {
-  LngLat get center => LngLat.fromJsObject(jsObject.center);
-  num get zoom => jsObject.zoom;
-  num get bearing => jsObject.bearing;
-  num get pitch => jsObject.pitch;
-  LngLat get around => LngLat.fromJsObject(jsObject.around);
+  LngLat? get center =>
+      jsObject.center != null ? LngLat.fromJsObject(jsObject.center!) : null;
+  num? get zoom => jsObject.zoom;
+  num? get bearing => jsObject.bearing;
+  num? get pitch => jsObject.pitch;
+  LngLat? get around =>
+      jsObject.around != null ? LngLat.fromJsObject(jsObject.around!) : null;
 
   factory CameraOptions({
     LngLat? center,
@@ -54,25 +57,28 @@ class CameraOptions extends JsObjectWrapper<CameraOptionsJsImpl> {
 ///  @property {PointLike} offset of the target center relative to real map container center at the end of animation.
 ///  @property {boolean} animate If `false`, no animation will occur.
 ///  @property {boolean} essential If `true`, then the animation is considered essential and will not be affected by
-///    [`prefers-reduced-motion`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion).
+///    `prefers-reduced-motion`.
 class AnimationOptions extends JsObjectWrapper<AnimationOptionsJsImpl> {
-  num get duration => jsObject.duration;
-  num Function(num time) get easing => jsObject.easing;
-  Point get offset => Point.fromJsObject(jsObject.offset);
-  bool get animate => jsObject.animate;
-  bool get essential => jsObject.essential;
+  num? get duration => jsObject.duration;
+  JSFunction? get easing => jsObject.easing;
+  Point? get offset =>
+      jsObject.offset != null ? Point.fromJsObject(jsObject.offset!) : null;
+  bool? get animate => jsObject.animate;
+  bool? get essential => jsObject.essential;
 
   factory AnimationOptions({
     num? duration,
     num Function(num time)? easing,
-    required Point offset,
+    Point? offset,
     bool? animate,
     bool? essential,
   }) =>
       AnimationOptions.fromJsObject(AnimationOptionsJsImpl(
         duration: duration,
-        easing: easing,
-        offset: offset.jsObject,
+        easing: easing != null
+            ? ((num time) => easing(time)).toJS
+            : null,
+        offset: offset?.jsObject,
         animate: animate,
         essential: essential,
       ));
@@ -91,10 +97,10 @@ class AnimationOptions extends JsObjectWrapper<AnimationOptionsJsImpl> {
 ///  @property {number} left Padding in pixels from the left of the map canvas.
 ///  @property {number} right Padding in pixels from the right of the map canvas.
 class PaddingOptions extends JsObjectWrapper<PaddingOptionsJsImpl> {
-  num get top => jsObject.top;
-  num get bottom => jsObject.bottom;
-  num get left => jsObject.left;
-  num get right => jsObject.right;
+  num? get top => jsObject.top;
+  num? get bottom => jsObject.bottom;
+  num? get left => jsObject.left;
+  num? get right => jsObject.right;
 
   factory PaddingOptions({
     num? top,
@@ -345,7 +351,7 @@ class Camera extends Evented {
           jsObject.cameraForBounds(bounds.jsObject));
     }
     return CameraOptions.fromJsObject(jsObject.cameraForBounds(bounds.jsObject,
-        options is CameraOptions ? options.jsObject : jsify(options)));
+        options is CameraOptions ? options.jsObject : (options as Map).jsify()));
   }
 
   ///  Pans and zooms the map to contain its visible area within the specified geographical bounds.
@@ -354,12 +360,12 @@ class Camera extends Evented {
   ///  @memberof MapboxMap#
   ///  @param bounds Center these bounds in the viewport and use the highest
   ///       zoom level up to and including `MapboxMap#getMaxZoom()` that fits them in the viewport.
-  ///  @param {Object} [options] Options supports all properties from {@link AnimationOptions} and {@link CameraOptions} in addition to the fields below.
+  ///  @param {Object} [options] Options supports all properties from AnimationOptions and CameraOptions in addition to the fields below.
   ///  @param {number | PaddingOptions} `options.padding` The amount of padding in pixels to add to the given bounds.
   ///  @param {boolean} `options.linear=false` If `true`, the map transitions using
-  ///      {@link MapboxMap#easeTo}. If `false`, the map transitions using {@link MapboxMap#flyTo}. See
-  ///      those functions and {@link AnimationOptions} for information about options available.
-  ///  @param {Function} `options.easing` An easing function for the animated transition. See {@link AnimationOptions}.
+  ///      MapboxMap#easeTo. If `false`, the map transitions using MapboxMap#flyTo. See
+  ///      those functions and AnimationOptions for information about options available.
+  ///  @param {Function} `options.easing` An easing function for the animated transition. See AnimationOptions.
   ///  @param {PointLike} `options.offset=[0, 0]` The center of the given bounds relative to the map's center, measured in pixels.
   ///  @param {number} `options.maxZoom` The maximum zoom level to allow when the map view transitions to the specified bounds.
   ///  @param {Object} [eventData] Additional properties to be added to event objects of events triggered by this method.
@@ -374,8 +380,8 @@ class Camera extends Evented {
   ///  @see [Fit a map to a bounding box](https://www.mapbox.com/mapbox-gl-js/example/fitbounds/)
   MapboxMap fitBounds(LngLatBounds bounds,
           [Map<String, dynamic>? options, dynamic eventData]) =>
-      MapboxMap.fromJsObject(
-          jsObject.fitBounds(bounds.jsObject, jsify(options ?? {}), eventData));
+      MapboxMap.fromJsObject(jsObject.fitBounds(
+          bounds.jsObject, (options ?? {}).jsify(), eventData?.jsify()));
 
   ///  Pans, rotates and zooms the map to to fit the box made by points p0 and p1
   ///  once the map is rotated to the specified bearing. To zoom without rotating,
@@ -388,9 +394,9 @@ class Camera extends Evented {
   ///  @param options
   ///  @param {number | PaddingOptions} `options.padding` The amount of padding in pixels to add to the given bounds.
   ///  @param {boolean} `options.linear=false` If `true`, the map transitions using
-  ///      {@link MapboxMap#easeTo}. If `false`, the map transitions using {@link MapboxMap#flyTo}. See
-  ///      those functions and {@link AnimationOptions} for information about options available.
-  ///  @param {Function} `options.easing` An easing function for the animated transition. See {@link AnimationOptions}.
+  ///      MapboxMap#easeTo. If `false`, the map transitions using MapboxMap#flyTo. See
+  ///      those functions and AnimationOptions for information about options available.
+  ///  @param {Function} `options.easing` An easing function for the animated transition. See AnimationOptions.
   ///  @param {PointLike} `options.offset=[0, 0]` The center of the given bounds relative to the map's center, measured in pixels.
   ///  @param {number} `options.maxZoom` The maximum zoom level to allow when the map view transitions to the specified bounds.
   ///  @param eventData Additional properties to be added to event objects of events triggered by this method.
@@ -406,8 +412,8 @@ class Camera extends Evented {
   ///  @see [Used by BoxZoomHandler](https://www.mapbox.com/mapbox-gl-js/api/#boxzoomhandler)
   MapboxMap fitScreenCoordinates(Point p0, Point p1, num bearing,
           [dynamic options, dynamic eventData]) =>
-      MapboxMap.fromJsObject(
-          jsObject.fitScreenCoordinates(p0.jsObject, p1.jsObject, bearing));
+      MapboxMap.fromJsObject(jsObject.fitScreenCoordinates(
+          p0.jsObject, p1.jsObject, bearing));
 
   ///  Changes any combination of center, zoom, bearing, and pitch, without
   ///  an animated transition. The map will retain its current values for any
@@ -439,7 +445,7 @@ class Camera extends Evented {
   ///
   ///  @memberof MapboxMap#
   ///  @param options Options describing the destination and animation of the transition.
-  ///             Accepts {@link CameraOptions} and {@link AnimationOptions}.
+  ///             Accepts CameraOptions and AnimationOptions.
   ///  @param eventData Additional properties to be added to event objects of events triggered by this method.
   ///  @fires movestart
   ///  @fires zoomstart
@@ -454,7 +460,7 @@ class Camera extends Evented {
   ///  @returns {MapboxMap} `this`
   ///  @see [Navigate the map with game-like controls](https://www.mapbox.com/mapbox-gl-js/example/game-controls/)
   MapboxMap easeTo(dynamic options, [dynamic eventData]) =>
-      MapboxMap.fromJsObject(jsObject.easeTo(options));
+      MapboxMap.fromJsObject(jsObject.easeTo(options?.jsify()));
 
   ///  Changes any combination of center, zoom, bearing, and pitch, animating the transition along a curve that
   ///  evokes flight. The animation seamlessly incorporates zooming and panning to help
@@ -465,11 +471,11 @@ class Camera extends Evented {
   ///
   ///  @memberof MapboxMap#
   ///  @param {Object} options Options describing the destination and animation of the transition.
-  ///      Accepts {@link CameraOptions}, {@link AnimationOptions},
+  ///      Accepts CameraOptions, AnimationOptions,
   ///      and the following additional options.
   ///  @param {number} [options.curve=1.42] The zooming "curve" that will occur along the
   ///      flight path. A high value maximizes zooming for an exaggerated animation, while a low
-  ///      value minimizes zooming for an effect closer to {@link MapboxMap#easeTo}. 1.42 is the average
+  ///      value minimizes zooming for an effect closer to MapboxMap#easeTo. 1.42 is the average
   ///      value selected by participants in the user study discussed in
   ///      [van Wijk (2003)](https://www.win.tue.nl/~vanwijk/zoompan.pdf). A value of
   ///      `Math.pow(6, 0.25)` would be equivalent to the root mean squared average velocity. A
@@ -513,8 +519,8 @@ class Camera extends Evented {
   ///  @see [Slowly fly to a location](https://www.mapbox.com/mapbox-gl-js/example/flyto-options/)
   ///  @see [Fly to a location based on scroll position](https://www.mapbox.com/mapbox-gl-js/example/scroll-fly-to/)
   MapboxMap flyTo(dynamic options, [String? eventData]) =>
-      MapboxMap.fromJsObject(jsObject
-          .flyTo(options is CameraOptions ? options.jsObject : jsify(options)));
+      MapboxMap.fromJsObject(jsObject.flyTo(
+          options is CameraOptions ? options.jsObject : (options as Map).jsify()));
 
   bool isEasing() => jsObject.isEasing();
 

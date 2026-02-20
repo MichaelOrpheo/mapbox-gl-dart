@@ -1,10 +1,10 @@
 library mapboxgl.ui.map;
 
-import 'dart:html';
-import 'dart:js';
-import 'package:js/js_util.dart';
+import 'dart:js_interop';
+
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 ///  The `MapboxMap` object represents the map on your page. It exposes methods
 ///  and properties that enable you to programmatically change the map,
@@ -215,7 +215,7 @@ class MapboxMap extends Camera {
   ///    If `null` or `undefined` is provided, the function removes the current minimum pitch (i.e. sets it to 0).
   ///  @returns {MapboxMap} `this`
   MapboxMap setMinPitch([num? minPitch]) =>
-      MapboxMap.fromJsObject(jsObject.setMinPitch());
+      MapboxMap.fromJsObject(jsObject.setMinPitch(minPitch));
 
   ///  Returns the map's minimum allowable pitch.
   ///
@@ -230,7 +230,7 @@ class MapboxMap extends Camera {
   ///    If `null` or `undefined` is provided, the function removes the current maximum pitch (sets it to 60).
   ///  @returns {MapboxMap} `this`
   MapboxMap setMaxPitch([num? maxPitch]) =>
-      MapboxMap.fromJsObject(jsObject.setMaxPitch());
+      MapboxMap.fromJsObject(jsObject.setMaxPitch(maxPitch));
 
   ///  Returns the map's maximum allowable pitch.
   ///
@@ -407,16 +407,41 @@ class MapboxMap extends Camera {
   ///  @see [Filter features within map view](https://www.mapbox.com/mapbox-gl-js/example/filter-features-within-map-view/)
   List<Feature> queryRenderedFeatures(dynamic geometry,
       [Map<String, dynamic>? options]) {
+    // Convert geometry to JS-compatible format
+    JSAny? jsGeometry;
+    if (geometry != null) {
+      if (geometry is List) {
+        jsGeometry = _jsifyList(geometry);
+      } else if (geometry is JSAny) {
+        jsGeometry = geometry;
+      }
+    }
+    
     if (options == null) {
       return jsObject
-          .queryRenderedFeatures(geometry)
+          .queryRenderedFeatures(jsGeometry)
+          .toDart
           .map((dynamic f) => Feature.fromJsObject(f))
           .toList();
     }
     return jsObject
-        .queryRenderedFeatures(geometry, jsify(options))
+        .queryRenderedFeatures(jsGeometry, options.jsify())
+        .toDart
         .map((dynamic f) => Feature.fromJsObject(f))
         .toList();
+  }
+  
+  /// Helper to convert nested lists to JS arrays
+  static JSAny? _jsifyList(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toJS;
+    if (value is String) return value.toJS;
+    if (value is bool) return value.toJS;
+    if (value is List) {
+      return value.map((e) => _jsifyList(e)).toList().toJS;
+    }
+    if (value is JSAny) return value;
+    return null;
   }
 
   ///  Returns an array of [GeoJSON](http://geojson.org/)
@@ -455,7 +480,7 @@ class MapboxMap extends Camera {
   ///
   ///  @see [Highlight features containing similar data](https://www.mapbox.com/mapbox-gl-js/example/query-similar-features/)
   List<dynamic> querySourceFeatures(String sourceId, dynamic parameters) =>
-      jsObject.querySourceFeatures(sourceId, parameters);
+      jsObject.querySourceFeatures(sourceId, parameters?.jsify()).toDart;
 
   ///  Updates the map's Mapbox style object with a new value.
   ///
@@ -483,7 +508,7 @@ class MapboxMap extends Camera {
   ///
   ///  @see [Change a map's style](https://www.mapbox.com/mapbox-gl-js/example/setstyle/)
   MapboxMap setStyle(dynamic style, [dynamic options]) =>
-      MapboxMap.fromJsObject(jsObject.setStyle(style));
+      MapboxMap.fromJsObject(jsObject.setStyle(style is String ? style.toJS : style?.jsify()));
 
   ///  Returns the map's Mapbox style object, which can be used to recreate the map's style.
   ///
@@ -536,7 +561,7 @@ class MapboxMap extends Camera {
     if (source is Source) {
       return MapboxMap.fromJsObject(jsObject.addSource(id, source.jsObject));
     }
-    return MapboxMap.fromJsObject(jsObject.addSource(id, jsify(source)));
+    return MapboxMap.fromJsObject(jsObject.addSource(id, (source as Map).jsify()));
   }
 
   ///  Returns a Boolean indicating whether the source is loaded.
@@ -561,8 +586,8 @@ class MapboxMap extends Camera {
   ///  @param {string} name The name of the source type; source definition objects use this name in the `{type: ...}` field.
   ///  @param {Function} SourceType A {@link Source} constructor.
   ///  @param {Function} callback Called when the source type is ready or with an error argument if there is an error.
-  addSourceType(String name, dynamic sourceType, Function callback) =>
-      jsObject.addSourceType(name, sourceType, callback);
+  addSourceType(String name, dynamic sourceType, JSFunction callback) =>
+      jsObject.addSourceType(name, sourceType?.jsify(), callback);
 
   ///  Removes a source from the map's style.
   ///
@@ -638,11 +663,11 @@ class MapboxMap extends Camera {
   ///  @see Use `ImageData`: [Add a generated icon to the map](https://www.mapbox.com/mapbox-gl-js/example/add-image-generated/)
   addImage(String id, dynamic image, [Map<String, dynamic>? options]) {
     if (image is Map) {
-      image = jsify(image);
+      image = image.jsify();
     }
     return options == null
         ? jsObject.addImage(id, image)
-        : jsObject.addImage(id, image, jsify(options));
+        : jsObject.addImage(id, image, options.jsify());
   }
 
   ///  Update an existing image in a style. This image can be displayed on the map like any other icon in the style's
@@ -702,8 +727,8 @@ class MapboxMap extends Camera {
   ///  });
   ///
   ///  @see [Add an icon to the map](https://www.mapbox.com/mapbox-gl-js/example/add-image/)
-  loadImage(String url, Function callback) =>
-      jsObject.loadImage(url, allowInterop(callback));
+  loadImage(String url, void Function(JSAny? error, JSAny? image) callback) =>
+      jsObject.loadImage(url, callback.toJS);
 
   //////
   ///  Returns an Array of strings containing the IDs of all images currently available in the map.
@@ -715,7 +740,8 @@ class MapboxMap extends Camera {
   ///  @example
   ///  var allImages = map.listImages();
   ///
-  List<String> listImages() => jsObject.listImages();
+  List<String> listImages() =>
+      jsObject.listImages().toDart.map((e) => e.toDart).toList();
 
   ///  Adds a [Mapbox style layer](https://docs.mapbox.com/mapbox-gl-js/style-spec/#layers)
   ///  to the map's style.
@@ -756,7 +782,7 @@ class MapboxMap extends Camera {
       return MapboxMap.fromJsObject(
           jsObject.addLayer(layer.jsObject, beforeId));
     }
-    return MapboxMap.fromJsObject(jsObject.addLayer(jsify(layer), beforeId));
+    return MapboxMap.fromJsObject(jsObject.addLayer((layer as Map).jsify(), beforeId));
   }
 
   //jsObject.addLayer(layer.jsObject ?? jsify(layer));
@@ -837,13 +863,14 @@ class MapboxMap extends Camera {
   ///  @see [Create a timeline animation](https://www.mapbox.com/mapbox-gl-js/example/timeline-animation/)
   MapboxMap setFilter(String layerId, dynamic filter,
           [StyleSetterOptions? options]) =>
-      MapboxMap.fromJsObject(jsObject.setFilter(layerId, filter));
+      MapboxMap.fromJsObject(jsObject.setFilter(layerId, filter?.jsify()));
 
   ///  Returns the filter applied to the specified style layer.
   ///
   ///  @param {string} layerId The ID of the style layer whose filter to get.
   ///  @returns {Array} The layer's filter.
-  List<dynamic> getFilter(String layerId) => jsObject.getFilter(layerId);
+  List<dynamic> getFilter(String layerId) =>
+      jsObject.getFilter(layerId).toDart;
 
   ///  Sets the value of a paint property in the specified style layer.
   ///
@@ -861,7 +888,7 @@ class MapboxMap extends Camera {
   ///  @see [Create a draggable point](https://www.mapbox.com/mapbox-gl-js/example/drag-a-point/)
   setPaintProperty(String layerId, String name, dynamic value,
           [StyleSetterOptions? options]) =>
-      jsObject.setPaintProperty(layerId, name, jsify(value));
+      jsObject.setPaintProperty(layerId, name, value?.jsify());
 
   ///  Returns the value of a paint property in the specified style layer.
   ///
@@ -883,7 +910,7 @@ class MapboxMap extends Camera {
   ///  map.setLayoutProperty('my-layer', 'visibility', 'none');
   MapboxMap setLayoutProperty(String layerId, String name, dynamic value,
           [StyleSetterOptions? options]) =>
-      MapboxMap.fromJsObject(jsObject.setLayoutProperty(layerId, name, value));
+      MapboxMap.fromJsObject(jsObject.setLayoutProperty(layerId, name, value?.jsify()));
 
   ///  Returns the value of a layout property in the specified style layer.
   ///
@@ -900,7 +927,7 @@ class MapboxMap extends Camera {
   ///  @param {boolean} [options.validate=true] Whether to check if the filter conforms to the Mapbox GL Style Specification. Disabling validation is a performance optimization that should only be used if you have previously validated the values you will be passing to this function.
   ///  @returns {MapboxMap} `this`
   MapboxMap setLight(dynamic light, StyleSetterOptions options) =>
-      MapboxMap.fromJsObject(jsObject.setLight(light, options.jsObject));
+      MapboxMap.fromJsObject(jsObject.setLight(light?.jsify(), options.jsObject));
 
   ///  Returns the value of the light object.
   ///
@@ -924,7 +951,7 @@ class MapboxMap extends Camera {
   ///  option assigns ids based on a feature's index in the source data. If you change feature data using
   ///  `map.getSource('some id').setData(..)`, you may need to re-apply state taking into account updated `id` values.
   setFeatureState(dynamic feature, dynamic state) =>
-      jsObject.setFeatureState(feature, state);
+      jsObject.setFeatureState(feature?.jsify(), state?.jsify());
 
   ///  Removes feature state, setting it back to the default behavior. If only
   ///  source is specified, removes all states of that source. If
@@ -940,7 +967,7 @@ class MapboxMap extends Camera {
   ///   required.*
   ///  @param {string} key (optional) The key in the feature state to reset.
   removeFeatureState(dynamic target, [String? key]) =>
-      jsObject.removeFeatureState(target);
+      jsObject.removeFeatureState(target?.jsify(), key);
 
   ///  Gets the state of a feature.
   ///  Features are identified by their `id` attribute, which must be an integer or a string that can be
@@ -954,12 +981,13 @@ class MapboxMap extends Camera {
   ///   required.*
   ///
   ///  @returns {Object} The state of the feature.
-  dynamic getFeatureState(dynamic feature) => jsObject.getFeatureState(feature);
+  dynamic getFeatureState(dynamic feature) =>
+      jsObject.getFeatureState(feature?.jsify());
 
   ///  Returns the map's containing HTML element.
   ///
   ///  @returns {HTMLElement} The map's container.
-  HtmlElement getContainer() => jsObject.getContainer();
+  web.HTMLElement getContainer() => jsObject.getContainer();
 
   ///  Returns the HTML element containing the map's `<canvas>` element.
   ///
@@ -972,7 +1000,7 @@ class MapboxMap extends Camera {
   ///  @returns {HTMLElement} The container of the map's `<canvas>`.
   ///  @see [Create a draggable point](https://www.mapbox.com/mapbox-gl-js/example/drag-a-point/)
   ///  @see [Highlight features within a bounding box](https://www.mapbox.com/mapbox-gl-js/example/using-box-queryrenderedfeatures/)
-  HtmlElement getCanvasContainer() => jsObject.getCanvasContainer();
+  web.HTMLElement getCanvasContainer() => jsObject.getCanvasContainer();
 
   ///  Returns the map's `<canvas>` element.
   ///
@@ -980,7 +1008,7 @@ class MapboxMap extends Camera {
   ///  @see [Measure distances](https://www.mapbox.com/mapbox-gl-js/example/measure/)
   ///  @see [Display a popup on hover](https://www.mapbox.com/mapbox-gl-js/example/popup-on-hover/)
   ///  @see [Center the map on a clicked symbol](https://www.mapbox.com/mapbox-gl-js/example/center-on-symbol/)
-  CanvasElement getCanvas() => jsObject.getCanvas();
+  web.HTMLCanvasElement getCanvas() => jsObject.getCanvas();
 
   ///  Returns a Boolean indicating whether the map is fully loaded.
   ///
@@ -1017,7 +1045,7 @@ class MapboxMap extends Camera {
   ///  @instance
   ///  @memberof MapboxMap
   bool get showTileBoundaries => jsObject.showTileBoundaries;
-  set showTileBoundaries(bool value) => jsObject.showTileBoundaries;
+  set showTileBoundaries(bool value) => jsObject.showTileBoundaries = value;
 
   ///  Gets and sets a Boolean indicating whether the map will render boxes
   ///  around all symbols in the data source, revealing which symbols
@@ -1029,7 +1057,7 @@ class MapboxMap extends Camera {
   ///  @instance
   ///  @memberof MapboxMap
   bool get showCollisionBoxes => jsObject.showCollisionBoxes;
-  set showCollisionBoxes(bool value) => jsObject.showCollisionBoxes;
+  set showCollisionBoxes(bool value) => jsObject.showCollisionBoxes = value;
 
   ///  Gets and sets a Boolean indicating whether the map should color-code
   ///  each fragment to show how many times it has been shaded.
@@ -1042,7 +1070,7 @@ class MapboxMap extends Camera {
   ///  @instance
   ///  @memberof MapboxMap
   bool get showOverdrawInspector => jsObject.showOverdrawInspector;
-  set showOverdrawInspector(bool value) => jsObject.showOverdrawInspector;
+  set showOverdrawInspector(bool value) => jsObject.showOverdrawInspector = value;
 
   ///  Gets and sets a Boolean indicating whether the map will
   ///  continuously repaint. This information is useful for analyzing performance.
@@ -1052,11 +1080,11 @@ class MapboxMap extends Camera {
   ///  @instance
   ///  @memberof MapboxMap
   bool get repaint => jsObject.repaint;
-  set repaint(bool value) => jsObject.repaint;
+  set repaint(bool value) => jsObject.repaint = value;
 
   /// show vertices
   bool get vertices => jsObject.vertices;
-  set vertices(bool value) => jsObject.vertices;
+  set vertices(bool value) => jsObject.vertices = value;
 
   ///  The version of Mapbox GL JS in use as specified in package.json, CHANGELOG.md, and the GitHub release.
   ///
@@ -1080,7 +1108,7 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
   dynamic get hash => jsObject.hash;
 
   /// If `false`, no mouse, touch, or keyboard listeners will be attached to the map, so it will not respond to interaction.
-  bool get interactive => jsObject.interactive;
+  bool? get interactive => jsObject.interactive?.toDart;
 
   /// The HTML element in which Mapbox GL JS will render the map, or the element's string `id`. The specified element must have no children.
   /// `HTMLElement` or `String`
@@ -1089,55 +1117,55 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
   /// The threshold, measured in degrees, that determines when the map's
   /// bearing will snap to north. For example, with a `bearingSnap` of 7, if the user rotates
   /// the map within 7 degrees of north, the map will automatically snap to exact north.
-  num get bearingSnap => jsObject.bearingSnap;
+  num? get bearingSnap => jsObject.bearingSnap?.toDartDouble;
 
   /// If `false`, the map's pitch (tilt) control with "drag to rotate" interaction will be disabled.
-  bool get pitchWithRotate => jsObject.pitchWithRotate;
+  bool? get pitchWithRotate => jsObject.pitchWithRotate?.toDart;
 
   ///  The max number of pixels a user can shift the mouse pointer during a click for it to be considered a valid click (as opposed to a mouse drag).
-  num get clickTolerance => jsObject.clickTolerance;
+  num? get clickTolerance => jsObject.clickTolerance?.toDartDouble;
 
   /// If `true`, an {@link AttributionControl} will be added to the map.
-  bool get attributionControl => jsObject.attributionControl;
+  bool? get attributionControl => jsObject.attributionControl?.toDart;
 
   /// String or strings to show in an {@link AttributionControl}. Only applicable if `options.attributionControl` is `true`.
   /// `String` or `List<String>`
   dynamic get customAttribution => jsObject.customAttribution;
 
   /// A string representing the position of the Mapbox wordmark on the map. Valid options are `top-left`,`top-right`, `bottom-left`, `bottom-right`.
-  String get logoPosition => jsObject.logoPosition;
+  String? get logoPosition => jsObject.logoPosition?.toDart;
 
   /// If `true`, map creation will fail if the performance of Mapbox
   /// GL JS would be dramatically worse than expected (i.e. a software renderer would be used).
-  bool get failIfMajorPerformanceCaveat =>
-      jsObject.failIfMajorPerformanceCaveat;
+  bool? get failIfMajorPerformanceCaveat => jsObject.failIfMajorPerformanceCaveat?.toDart;
 
   /// If `true`, the map's canvas can be exported to a PNG using `map.getCanvas().toDataURL()`. This is `false` by default as a performance optimization.
-  bool get preserveDrawingBuffer => jsObject.preserveDrawingBuffer;
+  bool? get preserveDrawingBuffer => jsObject.preserveDrawingBuffer?.toDart;
 
   /// If `true`, the gl context will be created with MSAA antialiasing, which can be useful for antialiasing custom layers. this is `false` by default as a performance optimization.
-  bool get antialias => jsObject.antialias;
+  bool? get antialias => jsObject.antialias?.toDart;
 
   /// If `false`, the map won't attempt to re-request tiles once they expire per their HTTP `cacheControl`/`expires` headers.
-  bool get refreshExpiredTiles => jsObject.refreshExpiredTiles;
+  bool? get refreshExpiredTiles => jsObject.refreshExpiredTiles?.toDart;
 
   /// If set, the map will be constrained to the given bounds.
-  LngLatBounds get maxBounds => LngLatBounds.fromJsObject(jsObject.maxBounds);
+  LngLatBounds? get maxBounds =>
+      jsObject.maxBounds != null ? LngLatBounds.fromJsObject(jsObject.maxBounds!) : null;
 
   /// If `true`, the "scroll to zoom" interaction is enabled. An `Object` value is passed as options to {@link ScrollZoomHandler#enable}.
-  bool get scrollZoom => jsObject.scrollZoom;
+  bool? get scrollZoom => jsObject.scrollZoom?.toDart;
 
   /// The minimum zoom level of the map (0-24).
-  num get minZoom => jsObject.minZoom;
+  num? get minZoom => jsObject.minZoom?.toDartDouble;
 
   /// The maximum zoom level of the map (0-24).
-  num get maxZoom => jsObject.maxZoom;
+  num? get maxZoom => jsObject.maxZoom?.toDartDouble;
 
   /// The minimum pitch of the map (0-60).
-  num get minPitch => jsObject.minPitch;
+  num? get minPitch => jsObject.minPitch?.toDartDouble;
 
   /// The maximum pitch of the map (0-60).
-  num get maxPitch => jsObject.maxPitch;
+  num? get maxPitch => jsObject.maxPitch?.toDartDouble;
 
   ///  The map's Mapbox style. This must be an a JSON object conforming to
   ///  the schema described in the [Mapbox Style Specification](https://mapbox.com/mapbox-gl-style-spec/), or a URL to
@@ -1163,40 +1191,42 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
   dynamic get style => jsObject.style;
 
   /// If `true`, the "box zoom" interaction is enabled (see {@link BoxZoomHandler}).
-  bool get boxZoom => jsObject.boxZoom;
+  bool? get boxZoom => jsObject.boxZoom?.toDart;
 
   /// If `true`, the "drag to rotate" interaction is enabled (see {@link DragRotateHandler}).
-  bool get dragRotate => jsObject.dragRotate;
+  bool? get dragRotate => jsObject.dragRotate?.toDart;
 
   /// If `true`, the "drag to pan" interaction is enabled. An `Object` value is passed as options to {@link DragPanHandler#enable}.
   dynamic get dragPan => jsObject.dragPan;
 
   /// If `true`, keyboard shortcuts are enabled (see {@link KeyboardHandler}).
-  bool get keyboard => jsObject.keyboard;
+  bool? get keyboard => jsObject.keyboard?.toDart;
 
   /// If `true`, the "double click to zoom" interaction is enabled (see {@link DoubleClickZoomHandler}).
-  bool get doubleClickZoom => jsObject.doubleClickZoom;
+  bool? get doubleClickZoom => jsObject.doubleClickZoom?.toDart;
 
   /// If `true`, the "pinch to rotate and zoom" interaction is enabled. An `Object` value is passed as options to {@link TouchZoomRotateHandler#enable}.
-  bool get touchZoomRotate => jsObject.touchZoomRotate;
+  bool? get touchZoomRotate => jsObject.touchZoomRotate?.toDart;
 
   /// If `true`, the map will automatically resize when the browser window resizes.
-  bool get trackResize => jsObject.trackResize;
+  bool? get trackResize => jsObject.trackResize?.toDart;
 
   /// The inital geographical centerpoint of the map. If `center` is not specified in the constructor options, Mapbox GL JS will look for it in the map's style object. If it is not specified in the style, either, it will default to `[0, 0]` Note: Mapbox GL uses longitude, latitude coordinate order (as opposed to latitude, longitude) to match GeoJSON.
-  LngLat get center => LngLat.fromJsObject(jsObject.center);
+  LngLat? get center =>
+      jsObject.center != null ? LngLat.fromJsObject(jsObject.center!) : null;
 
   /// The initial zoom level of the map. If `zoom` is not specified in the constructor options, Mapbox GL JS will look for it in the map's style object. If it is not specified in the style, either, it will default to `0`.
-  num get zoom => jsObject.zoom;
+  num? get zoom => jsObject.zoom?.toDartDouble;
 
   /// The initial bearing (rotation) of the map, measured in degrees counter-clockwise from north. If `bearing` is not specified in the constructor options, Mapbox GL JS will look for it in the map's style object. If it is not specified in the style, either, it will default to `0`.
-  num get bearing => jsObject.bearing;
+  num? get bearing => jsObject.bearing?.toDartDouble;
 
   /// The initial pitch (tilt) of the map, measured in degrees away from the plane of the screen (0-60). If `pitch` is not specified in the constructor options, Mapbox GL JS will look for it in the map's style object. If it is not specified in the style, either, it will default to `0`.
-  num get pitch => jsObject.pitch;
+  num? get pitch => jsObject.pitch?.toDartDouble;
 
   /// The initial bounds of the map. If `bounds` is specified, it overrides `center` and `zoom` constructor options.
-  LngLatBounds get bounds => LngLatBounds.fromJsObject(jsObject.bounds);
+  LngLatBounds? get bounds =>
+      jsObject.bounds != null ? LngLatBounds.fromJsObject(jsObject.bounds!) : null;
 
   /// A [`fitBounds`](#map#fitbounds) options object to use _only_ when fitting the initial `bounds` provided above.
   dynamic get fitBoundsOptions => jsObject.fitBoundsOptions;
@@ -1206,34 +1236,33 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
   /// container, there will be blank space beyond 180 and -180 degrees longitude.
   /// - Features that cross 180 and -180 degrees longitude will be cut in two (with one portion on the right edge of the
   /// map and the other on the left edge of the map) at every zoom level.
-  bool get renderWorldCopies => jsObject.renderWorldCopies;
+  bool? get renderWorldCopies => jsObject.renderWorldCopies?.toDart;
 
   /// The maximum number of tiles stored in the tile cache for a given source. If omitted, the cache will be dynamically sized based on the current viewport.
-  num get maxTileCacheSize => jsObject.maxTileCacheSize;
+  num? get maxTileCacheSize => jsObject.maxTileCacheSize?.toDartDouble;
 
   /// Defines a CSS
   /// font-family for locally overriding generation of glyphs in the 'CJK Unified Ideographs', 'Hiragana', 'Katakana' and 'Hangul Syllables' ranges.
   /// In these ranges, font settings from the map's style will be ignored, except for font-weight keywords (light/regular/medium/bold).
   /// Set to `false`, to enable font settings from the map's style for these glyph ranges.  Note that [Mapbox Studio](https://studio.mapbox.com/) sets this value to `false` by default.
   /// The purpose of this option is to avoid bandwidth-intensive glyph server requests. (See [Use locally generated ideographs](https://www.mapbox.com/mapbox-gl-js/example/local-ideographs).)
-  String get localIdeographFontFamily => jsObject.localIdeographFontFamily;
+  String? get localIdeographFontFamily => jsObject.localIdeographFontFamily?.toDart;
 
   /// A callback run before the MapboxMap makes a request for an external URL. The callback can be used to modify the url, set headers, or set the credentials property for cross-origin requests.
   /// Expected to return an object with a `url` property and optionally `headers` and `credentials` properties.
-  RequestTransformFunctionJsImpl get transformRequest =>
-      jsObject.transformRequest; //TODO: Remove JsImpl
+  JSFunction? get transformRequest => jsObject.transformRequest;
 
   /// If `true`, Resource Timing API information will be collected for requests made by GeoJSON and Vector Tile web workers (this information is normally inaccessible from the main Javascript thread). Information will be returned in a `resourceTiming` property of relevant `data` events.
-  bool get collectResourceTiming => jsObject.collectResourceTiming;
+  bool? get collectResourceTiming => jsObject.collectResourceTiming?.toDart;
 
   /// Controls the duration of the fade-in/fade-out animation for label collisions, in milliseconds. This setting affects all symbol layers. This setting does not affect the duration of runtime styling transitions or raster tile cross-fading.
-  num get fadeDuration => jsObject.fadeDuration;
+  num? get fadeDuration => jsObject.fadeDuration?.toDartDouble;
 
   /// If `true`, symbols from multiple sources can collide with each other during collision detection. If `false`, collision detection is run separately for the symbols in each source.
-  bool get crossSourceCollisions => jsObject.crossSourceCollisions;
+  bool? get crossSourceCollisions => jsObject.crossSourceCollisions?.toDart;
 
   /// If specified, map will use this token instead of the one defined in accessToken.
-  String get accessToken => jsObject.accessToken;
+  String? get accessToken => jsObject.accessToken?.toDart;
 
   /// A patch to apply to the default localization table for UI strings, e.g. control tooltips. The `locale` object maps namespaced UI string IDs to translated strings in the target language; see `src/ui/default_locale.js` for an example with all supported string IDs. The object may specify all UI strings (thereby adding support for a new translation) or only a subset of strings (thereby patching the default translation table).
   dynamic get locale => jsObject.locale;
@@ -1244,7 +1273,7 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
     dynamic container,
     num? bearingSnap,
     bool? pitchWithRotate,
-    bool? clickTolerance,
+    num? clickTolerance,
     bool? attributionControl,
     dynamic customAttribution,
     String? logoPosition,
@@ -1275,7 +1304,7 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
     bool? renderWorldCopies,
     num? maxTileCacheSize,
     String? localIdeographFontFamily,
-    RequestTransformFunctionJsImpl? transformRequest, //TODO: Remove JsImpl
+    JSFunction? transformRequest,
     bool? collectResourceTiming,
     num? fadeDuration,
     bool? crossSourceCollisions,
@@ -1284,47 +1313,47 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
   }) =>
       MapOptions.fromJsObject(MapOptionsJsImpl(
         //hash: hash,
-        interactive: interactive ?? true,
-        container: container,
-        bearingSnap: bearingSnap,
-        pitchWithRotate: pitchWithRotate ?? true,
-        clickTolerance: clickTolerance ?? true,
-        attributionControl: attributionControl ?? true,
-        customAttribution: customAttribution,
-        logoPosition: logoPosition ?? 'bottom-left',
-        failIfMajorPerformanceCaveat: failIfMajorPerformanceCaveat,
-        preserveDrawingBuffer: preserveDrawingBuffer,
-        antialias: antialias,
-        refreshExpiredTiles: refreshExpiredTiles,
+        interactive: interactive?.toJS ?? true.toJS,
+        container: container is String ? container.toJS : container,
+        bearingSnap: bearingSnap?.toJS,
+        pitchWithRotate: pitchWithRotate?.toJS ?? true.toJS,
+        clickTolerance: clickTolerance?.toJS,
+        attributionControl: attributionControl?.toJS ?? true.toJS,
+        customAttribution: customAttribution?.jsify(),
+        logoPosition: (logoPosition ?? 'bottom-left').toJS,
+        failIfMajorPerformanceCaveat: failIfMajorPerformanceCaveat?.toJS,
+        preserveDrawingBuffer: preserveDrawingBuffer?.toJS,
+        antialias: antialias?.toJS,
+        refreshExpiredTiles: refreshExpiredTiles?.toJS,
         maxBounds: maxBounds?.jsObject,
-        scrollZoom: scrollZoom ?? true,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        minPitch: minPitch,
-        maxPitch: maxPitch,
-        style: style,
-        boxZoom: boxZoom,
-        dragRotate: dragRotate,
-        dragPan: dragPan ?? true,
-        keyboard: keyboard ?? true,
-        doubleClickZoom: doubleClickZoom ?? true,
-        touchZoomRotate: touchZoomRotate ?? true,
-        trackResize: trackResize ?? true,
+        scrollZoom: scrollZoom?.toJS ?? true.toJS,
+        minZoom: minZoom?.toJS,
+        maxZoom: maxZoom?.toJS,
+        minPitch: minPitch?.toJS,
+        maxPitch: maxPitch?.toJS,
+        style: style is String ? style.toJS : style?.jsify(),
+        boxZoom: boxZoom?.toJS,
+        dragRotate: dragRotate?.toJS,
+        dragPan: dragPan?.toJS ?? true.toJS,
+        keyboard: keyboard?.toJS ?? true.toJS,
+        doubleClickZoom: doubleClickZoom?.toJS ?? true.toJS,
+        touchZoomRotate: touchZoomRotate?.toJS ?? true.toJS,
+        trackResize: trackResize?.toJS ?? true.toJS,
         center: center?.jsObject,
-        zoom: zoom,
-        bearing: bearing,
-        pitch: pitch,
+        zoom: zoom?.toJS,
+        bearing: bearing?.toJS,
+        pitch: pitch?.toJS,
         bounds: bounds?.jsObject,
-        fitBoundsOptions: fitBoundsOptions,
-        renderWorldCopies: renderWorldCopies,
-        maxTileCacheSize: maxTileCacheSize,
-        localIdeographFontFamily: localIdeographFontFamily,
+        fitBoundsOptions: fitBoundsOptions?.jsify(),
+        renderWorldCopies: renderWorldCopies?.toJS,
+        maxTileCacheSize: maxTileCacheSize?.toJS,
+        localIdeographFontFamily: localIdeographFontFamily?.toJS,
         transformRequest: transformRequest,
-        collectResourceTiming: collectResourceTiming,
-        fadeDuration: fadeDuration,
-        crossSourceCollisions: crossSourceCollisions,
-        accessToken: accessToken,
-        locale: locale,
+        collectResourceTiming: collectResourceTiming?.toJS,
+        fadeDuration: fadeDuration?.toJS,
+        crossSourceCollisions: crossSourceCollisions?.toJS,
+        accessToken: accessToken?.toJS,
+        locale: locale?.jsify(),
       ));
 
   /// Creates a new MapOptions from a [jsObject].
@@ -1333,11 +1362,11 @@ class MapOptions extends JsObjectWrapper<MapOptionsJsImpl> {
 }
 
 class RequestParameters extends JsObjectWrapper<RequestParametersJsImpl> {
-  String? get url => jsObject.url;
-  String? get credentials => jsObject.credentials;
+  String? get url => jsObject.url?.toDart;
+  String? get credentials => jsObject.credentials?.toDart;
   dynamic get headers => jsObject.headers;
-  String? get method => jsObject.method;
-  bool? get collectResourceTiming => jsObject.collectResourceTiming;
+  String? get method => jsObject.method?.toDart;
+  bool? get collectResourceTiming => jsObject.collectResourceTiming?.toDart;
 
   factory RequestParameters({
     String? url,
@@ -1347,11 +1376,11 @@ class RequestParameters extends JsObjectWrapper<RequestParametersJsImpl> {
     bool? collectResourceTiming,
   }) =>
       RequestParameters.fromJsObject(RequestParametersJsImpl(
-        url: url,
-        credentials: credentials,
-        headers: headers,
-        method: method,
-        collectResourceTiming: collectResourceTiming,
+        url: url?.toJS,
+        credentials: credentials?.toJS,
+        headers: headers?.jsify(),
+        method: method?.toJS,
+        collectResourceTiming: collectResourceTiming?.toJS,
       ));
 
   /// Creates a new RequestParameters from a [jsObject].
@@ -1393,7 +1422,7 @@ class IControl extends JsObjectWrapper<IControlJsImpl> {
   ///  Register a control on the map and give it a chance to register event listeners
   ///  and resources. This method is called by {@link MapboxMap#addControl}
   ///  internally.
-  HtmlElement onAdd(MapboxMap map) => jsObject.onAdd(map.jsObject);
+  web.HTMLElement onAdd(MapboxMap map) => jsObject.onAdd(map.jsObject);
 
   ///  Unregister a control on the map and give it a chance to detach event listeners
   ///  and resources. This method is called by {@link MapboxMap#removeControl}

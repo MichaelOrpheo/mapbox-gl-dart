@@ -1,146 +1,116 @@
-@JS('mapboxgl')
-library mapboxgl.interop.style.style;
-
-import 'package:js/js.dart';
+import 'dart:js_interop';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
 
 @JS()
 @anonymous
-abstract class StyleSetterOptionsJsImpl {
+extension type StyleSetterOptionsJsImpl._(JSObject _) implements JSObject {
   external bool get validate;
+
+  external factory StyleSetterOptionsJsImpl({bool? validate});
 }
 
-@JS('Style')
-abstract class StyleJsImpl extends EventedJsImpl {
-  loadURL(String url, dynamic options);
+@JS('mapboxgl.Style')
+extension type StyleJsImpl._(JSObject _) implements EventedJsImpl {
+  external void loadURL(String url, JSAny? options);
 
-  loadJSON(dynamic json, StyleSetterOptionsJsImpl option);
+  external void loadJSON(JSAny? json, StyleSetterOptionsJsImpl option);
 
-  loaded();
+  external bool loaded();
 
-  hasTransitions();
+  external bool hasTransitions();
 
-  ///  Apply queued style updates in a batch and recalculate zoom-dependent paint properties.
-  update(EvaluationParametersJsImpl parameters);
+  /// Apply queued style updates in a batch and recalculate zoom-dependent paint properties.
+  external void update(EvaluationParametersJsImpl parameters);
 
-  ///  Update this style's state to match the given style JSON, performing only
-  ///  the necessary mutations.
-  ///
-  ///  May throw an Error ('Unimplemented: METHOD') if the mapbox-gl-style-spec
-  ///  diff algorithm produces an operation that is not supported.
-  ///
-  ///  @returns {boolean} true if any changes were made; false otherwise
-  ///  @private
-  setState(dynamic nextState);
+  /// Update this style's state to match the given style JSON.
+  external bool setState(JSAny? nextState);
 
-  addImage(String id, StyleImageJsImpl image);
+  external void addImage(String id, StyleImageJsImpl image);
 
-  updateImage(String id, StyleImageJsImpl image);
+  external void updateImage(String id, StyleImageJsImpl image);
 
-  StyleImageJsImpl getImage(String id);
+  external StyleImageJsImpl getImage(String id);
 
-  removeImage(String id);
+  external void removeImage(String id);
 
-  listImages();
+  external JSArray<JSString> listImages();
 
-  addSource(String id, dynamic source, StyleSetterOptionsJsImpl options);
+  external void addSource(
+      String id, JSAny? source, StyleSetterOptionsJsImpl options);
 
-  ///  Remove a source from this stylesheet, given its id.
-  ///  @param {string} id id of the source to remove
-  ///  @throws {Error} if no source is found with the given ID
-  removeSource(String id);
+  /// Remove a source from this stylesheet, given its id.
+  external void removeSource(String id);
 
-  ///  Set the data of a GeoJSON source, given its id.
-  ///  @param {string} id id of the source
-  ///  @param {GeoJSON|string} data GeoJSON source
-  setGeoJSONSourceData(String id, dynamic data);
+  /// Set the data of a GeoJSON source, given its id.
+  external void setGeoJSONSourceData(String id, JSAny? data);
 
-  ///  Get a source by id.
-  ///  @param {string} id id of the desired source
-  ///  @returns {Object} source
-  dynamic getSource(String id);
+  /// Get a source by id.
+  external JSAny? getSource(String id);
 
-  ///  Add a layer to the map style. The layer will be inserted before the layer with
-  ///  ID `before`, or appended if `before` is omitted.
-  ///  @param {string} [before] ID of an existing layer to insert before
-  addLayer(dynamic layerObject,
+  /// Add a layer to the map style.
+  external void addLayer(JSAny? layerObject,
       [String? before, StyleSetterOptionsJsImpl? options]);
 
-  ///  Moves a layer to a different z-position. The layer will be inserted before the layer with
-  ///  ID `before`, or appended if `before` is omitted.
-  ///  @param {string} id  ID of the layer to move
-  ///  @param {string} [before] ID of an existing layer to insert before
-  moveLayer(String id, [String? before]);
+  /// Moves a layer to a different z-position.
+  external void moveLayer(String id, [String? before]);
 
-  ///  Remove the layer with the given id from the style.
-  ///
-  ///  If no such layer exists, an `error` event is fired.
-  ///
-  ///  @param {string} id id of the layer to remove
-  ///  @fires error
-  removeLayer(String id);
+  /// Remove the layer with the given id from the style.
+  external void removeLayer(String id);
 
-  ///  Return the style layer object with the given `id`.
-  ///
-  ///  @param {string} id - id of the desired layer
-  ///  @returns {?Object} a layer, if one with the given `id` exists
-  dynamic getLayer(String id);
+  /// Return the style layer object with the given `id`.
+  external JSAny? getLayer(String id);
 
-  setLayerZoomRange(String layerId, [num? minzoom, num? maxzoom]);
+  external void setLayerZoomRange(String layerId, [num? minzoom, num? maxzoom]);
 
-  setFilter(String layerId, dynamic filter, StyleSetterOptionsJsImpl options);
+  external void setFilter(
+      String layerId, JSAny? filter, StyleSetterOptionsJsImpl options);
 
-  ///  Get a layer's filter object
-  ///  @param {string} layer the layer to inspect
-  ///  @returns {*} the layer's filter, if any
-  getFilter(String layer);
+  /// Get a layer's filter object.
+  external JSAny? getFilter(String layer);
 
-  setLayoutProperty(String layerId, String name, dynamic value,
+  external void setLayoutProperty(String layerId, String name, JSAny? value,
       StyleSetterOptionsJsImpl options);
 
-  ///  Get a layout property's value from a given layer
-  ///  @param {string} layerId the layer to inspect
-  ///  @param {string} name the name of the layout property
-  ///  @returns {*} the property value
-  getLayoutProperty(String layerId, String name);
+  /// Get a layout property's value from a given layer.
+  external JSAny? getLayoutProperty(String layerId, String name);
 
-  setPaintProperty(String layerId, String name, dynamic value,
+  external void setPaintProperty(String layerId, String name, JSAny? value,
       StyleSetterOptionsJsImpl options);
 
-  getPaintProperty(String layer, String name);
+  external JSAny? getPaintProperty(String layer, String name);
 
-  setFeatureState(dynamic target, dynamic state);
+  external void setFeatureState(JSAny? target, JSAny? state);
 
-  removeFeatureState(dynamic target, [String? key]);
+  external void removeFeatureState(JSAny? target, [String? key]);
 
-  getFeatureState(dynamic target);
+  external JSAny? getFeatureState(JSAny? target);
 
-  getTransition();
+  external JSAny? getTransition();
 
-  serialize();
+  external JSAny? serialize();
 
-  querySourceFeatures(String sourceID, dynamic params);
+  external JSArray<JSAny?> querySourceFeatures(String sourceID, JSAny? params);
 
-  addSourceType(String name, dynamic sourceType, Function callback);
+  external void addSourceType(String name, JSAny? sourceType, JSFunction callback);
 
-  getLight();
+  external JSAny? getLight();
 
-  setLight(dynamic lightOptions, StyleSetterOptionsJsImpl options);
+  external void setLight(JSAny? lightOptions, StyleSetterOptionsJsImpl options);
 
   // Callbacks from web workers
+  external void getImages(String mapId, JSAny? params, JSFunction callback);
 
-  getImages(String mapId, dynamic params, Function callback);
+  external void getGlyphs(String mapId, JSAny? params, JSFunction callback);
 
-  getGlyphs(String mapId, dynamic params, Function callback);
-
-  getResource(String mapId, RequestParametersJsImpl params, Function callback);
+  external void getResource(
+      String mapId, RequestParametersJsImpl params, JSFunction callback);
 }
 
 @JS()
 @anonymous
-class StyleFunctionJsImpl {
+extension type StyleFunctionJsImpl._(JSObject _) implements JSObject {
   external factory StyleFunctionJsImpl({
-    dynamic base,
-    dynamic stops,
+    JSAny? base,
+    JSAny? stops,
   });
 }

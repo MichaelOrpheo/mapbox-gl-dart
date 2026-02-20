@@ -5,9 +5,9 @@ import 'package:mapbox_gl_dart/src/interop/interop.dart';
 
 class NavigationControlOptions
     extends JsObjectWrapper<NavigationControlOptionsJsImpl> {
-  bool get showCompass => jsObject.showCompass;
-  bool get showZoom => jsObject.showZoom;
-  bool get visualizePitch => jsObject.visualizePitch;
+  bool? get showCompass => jsObject.showCompass;
+  bool? get showZoom => jsObject.showZoom;
+  bool? get visualizePitch => jsObject.visualizePitch;
 
   factory NavigationControlOptions({
     bool? showCompass,

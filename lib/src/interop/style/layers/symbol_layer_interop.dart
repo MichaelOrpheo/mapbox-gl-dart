@@ -1,12 +1,11 @@
-library mapboxgl.interop.style.layers.symbol_layer;
-
-import 'package:js/js_util.dart';
+import 'dart:js_interop';
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
+import 'package:mapbox_gl_dart/src/utils.dart';
 
 class SymbolLayerJsImpl {
-  static toJs(SymbolLayer symbolLayer) => jsify(toDict(symbolLayer));
+  static JSObject toJs(SymbolLayer symbolLayer) => jsify(toDict(symbolLayer));
 
-  static toDict(SymbolLayer symbolLayer) {
+  static Map<String, dynamic> toDict(SymbolLayer symbolLayer) {
     Map<String, dynamic> dict = {
       'id': symbolLayer.id,
       'type': 'symbol',
@@ -42,9 +41,9 @@ class SymbolLayerJsImpl {
 }
 
 class SymbolPaintJsImpl {
-  static toJs(SymbolPaint symbolPaint) => jsify(toDict(symbolPaint));
+  static JSObject toJs(SymbolPaint symbolPaint) => jsify(toDict(symbolPaint));
 
-  static toDict(SymbolPaint symbolPaint) {
+  static Map<String, dynamic> toDict(SymbolPaint symbolPaint) {
     Map<String, dynamic> dict = {};
     if (symbolPaint.iconOpacity != null) {
       dict['icon-opacity'] = symbolPaint.iconOpacity;
@@ -93,9 +92,9 @@ class SymbolPaintJsImpl {
 }
 
 class SymbolLayoutJsImpl {
-  static toJs(SymbolLayout symbolLayout) => jsify(toDict(symbolLayout));
+  static JSObject toJs(SymbolLayout symbolLayout) => jsify(toDict(symbolLayout));
 
-  static toDict(SymbolLayout symbolLayout) {
+  static Map<String, dynamic> toDict(SymbolLayout symbolLayout) {
     Map<String, dynamic> dict = {};
     if (symbolLayout.symbolAvoidEdges != null) {
       dict['symbol-avoid-edges'] = symbolLayout.symbolAvoidEdges;

@@ -1,8 +1,7 @@
 library mapboxgl.ui.handler.box_zoom;
 
-import 'dart:html';
-
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 class BoxZoomHandler extends JsObjectWrapper<BoxZoomHandlerJsImpl> {
   ///  Returns a Boolean indicating whether the "box zoom" interaction is enabled.
@@ -27,7 +26,7 @@ class BoxZoomHandler extends JsObjectWrapper<BoxZoomHandlerJsImpl> {
   ///    map.boxZoom.disable();
   disable() => jsObject.disable();
 
-  onMouseDown(MouseEvent e) => jsObject.onMouseDown(e);
+  onMouseDown(web.MouseEvent e) => jsObject.onMouseDown(e);
 
   /// Creates a new BoxZoomHandler from a [jsObject].
   BoxZoomHandler.fromJsObject(BoxZoomHandlerJsImpl jsObject)

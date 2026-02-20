@@ -1,5 +1,3 @@
-library mapboxgl.geo.point;
-
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
 
 class Point extends JsObjectWrapper<PointJsImpl> {
@@ -15,6 +13,6 @@ class Point extends JsObjectWrapper<PointJsImpl> {
         y: y,
       ));
 
-  /// Creates a new LngLat from a [jsObject].
-  Point.fromJsObject(PointJsImpl jsObject) : super.fromJsObject(jsObject);
+  /// Creates a new Point from a [jsObject].
+  Point.fromJsObject(super.jsObject) : super.fromJsObject();
 }

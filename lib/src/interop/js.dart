@@ -1,11 +1,10 @@
-@JS()
-library mapboxgl.interop.js;
+import 'dart:js_interop';
 
-import 'package:js/js.dart';
+export 'dart:js_interop' show JSAnyUtilityExtension;
 
 /// This class is a wrapper for the jsObject. All the specific JsObject
 /// wrappers extend from it.
-abstract class JsObjectWrapper<T> {
+abstract class JsObjectWrapper<T extends JSObject> {
   /// JS object.
   final T jsObject;
 
@@ -14,4 +13,8 @@ abstract class JsObjectWrapper<T> {
 }
 
 @JS('Object.keys')
-external List<String> objectKeys(Object? obj);
+external JSArray<JSString> _objectKeys(JSObject? obj);
+
+List<String> objectKeys(JSObject? obj) {
+  return _objectKeys(obj).toDart.map((e) => e.toDart).toList();
+}

@@ -1,12 +1,11 @@
-library mapboxgl.interop.style.layers.circle_layer;
-
-import 'package:js/js_util.dart';
+import 'dart:js_interop';
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
+import 'package:mapbox_gl_dart/src/utils.dart';
 
 class CircleLayerJsImpl {
-  static toJs(CircleLayer circleLayer) => jsify(toDict(circleLayer));
+  static JSObject toJs(CircleLayer circleLayer) => jsify(toDict(circleLayer));
 
-  static toDict(CircleLayer circleLayer) {
+  static Map<String, dynamic> toDict(CircleLayer circleLayer) {
     Map<String, dynamic> dict = {
       'id': circleLayer.id,
       'type': 'circle',
@@ -27,9 +26,9 @@ class CircleLayerJsImpl {
 }
 
 class CirclePaintJsImpl {
-  static toJs(CirclePaint circlePaint) => jsify(toDict(circlePaint));
+  static JSObject toJs(CirclePaint circlePaint) => jsify(toDict(circlePaint));
 
-  static toDict(CirclePaint circlePaint) {
+  static Map<String, dynamic> toDict(CirclePaint circlePaint) {
     Map<String, dynamic> dict = {};
     if (circlePaint.circleRadius != null) {
       dict['circle-radius'] = circlePaint.circleRadius;

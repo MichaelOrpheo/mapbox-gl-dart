@@ -1,8 +1,8 @@
 library mapboxgl.ui.marker;
 
-import 'dart:html';
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 /// Creates a marker component
 /// @param {HTMLElement} [element] DOM element to use as a marker. The default is a light blue, droplet-shaped SVG marker.
@@ -55,7 +55,7 @@ class Marker extends Evented {
 
   ///  Returns the `Marker`'s HTML element.
   ///  @returns {HtmlElement} element
-  HtmlElement getElement() => jsObject.getElement();
+  web.HTMLElement getElement() => jsObject.getElement();
 
   ///  Binds a Popup to the Marker
   ///  @param popup an instance of the `Popup` class. If undefined or null, any popup
@@ -128,7 +128,7 @@ class Marker extends Evented {
 
 class MarkerOptions extends JsObjectWrapper<MarkerOptionsJsImpl> {
   factory MarkerOptions({
-    HtmlElement? element,
+    web.HTMLElement? element,
     Point? offset,
     String? anchor,
     String? color,

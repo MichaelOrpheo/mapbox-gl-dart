@@ -1,13 +1,11 @@
-@JS('mapboxgl')
-library mapboxgl.interop.ui.events;
+import 'dart:js_interop';
 
-import 'dart:html';
-import 'package:js/js.dart';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 @JS()
 @anonymous
-abstract class MapMouseEventJsImpl {
+extension type MapMouseEventJsImpl._(JSObject _) implements JSObject {
   /// The event type.
   external String get type;
 
@@ -15,7 +13,7 @@ abstract class MapMouseEventJsImpl {
   external MapboxMapJsImpl get target;
 
   /// The DOM event which caused the map event.
-  external MouseEvent get originalEvent;
+  external web.MouseEvent get originalEvent;
 
   /// The pixel coordinates of the mouse cursor, relative to the map and measured from the top left corner.
   external PointJsImpl get point;
@@ -23,15 +21,8 @@ abstract class MapMouseEventJsImpl {
   /// The geographic location on the map of the mouse cursor.
   external LngLatJsImpl get lngLat;
 
-  ///  Prevents subsequent default processing of the event by the map.
-  ///
-  ///  Calling this method will prevent the following default map behaviors:
-  ///
-  ///  *  On `mousedown` events, the behavior of {@link DragPanHandler}
-  ///  *  On `mousedown` events, the behavior of {@link DragRotateHandler}
-  ///  *  On `mousedown` events, the behavior of {@link BoxZoomHandler}
-  ///  *  On `dblclick` events, the behavior of {@link DoubleClickZoomHandler}
-  external preventDefault();
+  /// Prevents subsequent default processing of the event by the map.
+  external void preventDefault();
 
   /// `true` if `preventDefault` has been called.
   external bool get defaultPrevented;
@@ -39,7 +30,7 @@ abstract class MapMouseEventJsImpl {
 
 @JS()
 @anonymous
-abstract class MapTouchEventJsImpl {
+extension type MapTouchEventJsImpl._(JSObject _) implements JSObject {
   /// The event type.
   external String get type;
 
@@ -47,31 +38,23 @@ abstract class MapTouchEventJsImpl {
   external MapboxMapJsImpl get target;
 
   /// The DOM event which caused the map event.
-  external TouchEvent get originalEvent;
+  external web.TouchEvent get originalEvent;
 
   /// The geographic location on the map of the center of the touch event points.
   external LngLatJsImpl get lngLat;
 
-  /// The pixel coordinates of the center of the touch event points, relative to the map and measured from the top left
-  /// corner.
+  /// The pixel coordinates of the center of the touch event points.
   external PointJsImpl get point;
 
-  ///  The array of pixel coordinates corresponding to a
-  ///  [touch event's `touches`](https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/touches) property.
-  external List<PointJsImpl> get points;
+  /// The array of pixel coordinates corresponding to touch points.
+  external JSArray<PointJsImpl> get points;
 
-  ///  The geographical locations on the map corresponding to a
-  ///  [touch event's `touches`](https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/touches) property.
-  external List<LngLatJsImpl> get lngLats;
+  /// The geographical locations on the map corresponding to touch points.
+  external JSArray<LngLatJsImpl> get lngLats;
 
-  ///  Prevents subsequent default processing of the event by the map.
-  ///
-  ///  Calling this method will prevent the following default map behaviors:
-  ///
-  ///  *  On `touchstart` events, the behavior of {@link DragPanHandler}
-  ///  *  On `touchstart` events, the behavior of {@link TouchZoomRotateHandler}
-  external preventDefault();
+  /// Prevents subsequent default processing of the event by the map.
+  external void preventDefault();
 
-  ///  `true` if `preventDefault` has been called.
+  /// `true` if `preventDefault` has been called.
   external bool get defaultPrevented;
 }

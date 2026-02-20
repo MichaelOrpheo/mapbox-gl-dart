@@ -1,13 +1,9 @@
-@JS('mapboxgl')
-library mapboxgl.interop.style.style_image;
-
-import 'package:js/js.dart';
-import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'dart:js_interop';
 
 @JS()
 @anonymous
-abstract class StyleImageJsImpl {
-  external dynamic get data;
+extension type StyleImageJsImpl._(JSObject _) implements JSObject {
+  external JSAny? get data;
   external num get pixelRatio;
   external bool get sdf;
   external num get version;
@@ -17,11 +13,11 @@ abstract class StyleImageJsImpl {
 
 @JS()
 @anonymous
-abstract class StyleImageInterfaceJsImpl {
+extension type StyleImageInterfaceJsImpl._(JSObject _) implements JSObject {
   external num get width;
   external num get height;
-  external dynamic get data;
-  external Function get render;
-  external Function(MapboxMapJsImpl map, String id) get onAdd;
-  external Function get onRemove;
+  external JSAny? get data;
+  external JSFunction? get render;
+  external JSFunction? get onAdd;
+  external JSFunction? get onRemove;
 }

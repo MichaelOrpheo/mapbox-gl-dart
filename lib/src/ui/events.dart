@@ -1,8 +1,10 @@
 library mapboxgl.ui.events;
 
-import 'dart:html';
+import 'dart:js_interop';
+
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
 import 'package:mapbox_gl_dart/src/interop/interop.dart';
+import 'package:web/web.dart' as web;
 
 class MapMouseEvent extends JsObjectWrapper<MapMouseEventJsImpl> {
   /// The event type.
@@ -12,7 +14,7 @@ class MapMouseEvent extends JsObjectWrapper<MapMouseEventJsImpl> {
   MapboxMap get target => MapboxMap.fromJsObject(jsObject.target);
 
   /// The DOM event which caused the map event.
-  MouseEvent get originalEvent => jsObject.originalEvent;
+  web.MouseEvent get originalEvent => jsObject.originalEvent;
 
   /// The pixel coordinates of the mouse cursor, relative to the map and measured from the top left corner.
   Point get point => Point.fromJsObject(jsObject.point);
@@ -46,7 +48,7 @@ class MapTouchEvent extends JsObjectWrapper<MapTouchEventJsImpl> {
   MapboxMap get target => MapboxMap.fromJsObject(jsObject.target);
 
   /// The DOM event which caused the map event.
-  TouchEvent get originalEvent => jsObject.originalEvent;
+  web.TouchEvent get originalEvent => jsObject.originalEvent;
 
   /// The geographic location on the map of the center of the touch event points.
   LngLat get lngLat => LngLat.fromJsObject(jsObject.lngLat);
@@ -58,12 +60,13 @@ class MapTouchEvent extends JsObjectWrapper<MapTouchEventJsImpl> {
   ///  The array of pixel coordinates corresponding to a
   ///  [touch event's `touches`](https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/touches) property.
   List<Point> get points =>
-      jsObject.points.map((f) => Point.fromJsObject(f)).toList();
+      jsObject.points.toDart.map((f) => Point.fromJsObject(f)).toList();
 
   ///  The geographical locations on the map corresponding to a
   ///  [touch event's `touches`](https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/touches) property.
-  List<LngLat> get lngLats =>
-      jsObject.lngLats.map((dynamic f) => LngLat.fromJsObject(f)).toList();
+  List<LngLat> get lngLats => jsObject.lngLats.toDart
+      .map((dynamic f) => LngLat.fromJsObject(f))
+      .toList();
 
   ///  Prevents subsequent default processing of the event by the map.
   ///

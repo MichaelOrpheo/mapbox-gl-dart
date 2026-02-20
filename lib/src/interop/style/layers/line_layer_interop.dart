@@ -1,12 +1,11 @@
-library mapboxgl.interop.style.layers.line_layer;
-
-import 'package:js/js_util.dart';
+import 'dart:js_interop';
 import 'package:mapbox_gl_dart/mapbox_gl_dart.dart';
+import 'package:mapbox_gl_dart/src/utils.dart';
 
 class LineLayerJsImpl {
-  static toJs(LineLayer lineLayer) => jsify(toDict(lineLayer));
+  static JSObject toJs(LineLayer lineLayer) => jsify(toDict(lineLayer));
 
-  static toDict(LineLayer lineLayer) {
+  static Map<String, dynamic> toDict(LineLayer lineLayer) {
     Map<String, dynamic> dict = {
       'id': lineLayer.id,
       'type': 'line',
@@ -32,9 +31,9 @@ class LineLayerJsImpl {
 }
 
 class LinePaintJsImpl {
-  static toJs(LinePaint linePaint) => jsify(toDict(linePaint));
+  static JSObject toJs(LinePaint linePaint) => jsify(toDict(linePaint));
 
-  static toDict(LinePaint linePaint) {
+  static Map<String, dynamic> toDict(LinePaint linePaint) {
     Map<String, dynamic> dict = {};
     if (linePaint.lineOpacity != null) {
       dict['line-opacity'] = linePaint.lineOpacity;
@@ -74,9 +73,9 @@ class LinePaintJsImpl {
 }
 
 class LineLayoutJsImpl {
-  static toJs(LineLayout lineLayout) => jsify(toDict(lineLayout));
+  static JSObject toJs(LineLayout lineLayout) => jsify(toDict(lineLayout));
 
-  static toDict(LineLayout lineLayout) {
+  static Map<String, dynamic> toDict(LineLayout lineLayout) {
     Map<String, dynamic> dict = {};
     if (lineLayout.lineCap != null) {
       dict['line-cap'] = lineLayout.lineCap;
