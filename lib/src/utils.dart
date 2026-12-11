@@ -66,10 +66,10 @@ JSAny? _jsifyValue(dynamic value) {
   if (value is Map<String, dynamic>) {
     return jsifyMap(value);
   }
-  if (value is JSAny) {
-    return value;
-  }
-  return null;
+  // Pass-through for values that are already JS interop types.
+  final Object? obj = value;
+  final JSAny? js = obj.jsify();
+  return js;
 }
 
 /// Alias for jsifyMap for backward compatibility
@@ -80,8 +80,10 @@ JSObject jsify(dynamic value) {
   if (value is Map) {
     return jsifyMap(Map<String, dynamic>.from(value));
   }
-  if (value is JSObject) {
-    return value;
+  final Object? obj = value;
+  final JSAny? js = obj.jsify();
+  if (js.isA<JSObject>()) {
+    return js as JSObject;
   }
   throw ArgumentError('Cannot jsify value of type ${value.runtimeType}');
 }

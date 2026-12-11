@@ -412,8 +412,9 @@ class MapboxMap extends Camera {
     if (geometry != null) {
       if (geometry is List) {
         jsGeometry = _jsifyList(geometry);
-      } else if (geometry is JSAny) {
-        jsGeometry = geometry;
+      } else {
+        final Object? obj = geometry;
+        jsGeometry = obj.jsify();
       }
     }
     
@@ -440,8 +441,8 @@ class MapboxMap extends Camera {
     if (value is List) {
       return value.map((e) => _jsifyList(e)).toList().toJS;
     }
-    if (value is JSAny) return value;
-    return null;
+    final Object? obj = value;
+    return obj.jsify();
   }
 
   ///  Returns an array of [GeoJSON](http://geojson.org/)
